@@ -302,6 +302,21 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card.wide{grid-column:1/-1}
 .card h3{font-size:17px;margin-bottom:16px}
+.pay{margin-bottom:18px;padding:22px;border-radius:18px;border:1px solid rgba(255,105,0,.45);
+  background:linear-gradient(180deg,rgba(255,105,0,.1),rgba(255,105,0,.03))}
+.pay-head{display:flex;gap:14px;align-items:flex-start}
+.pay-head>.ic{font-size:24px;color:var(--orange);margin-top:2px;flex:none}
+.pay-head p{color:var(--muted);font-size:15px}
+.pay-lead{color:var(--muted);font-size:15px;margin:14px 0 6px}
+.pay-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.pay-row>span{color:var(--muted);min-width:130px}
+.pay-row>b{flex:1;word-break:break-all}
+.pay-row .btn{flex:none}
+.pay-row.hl>b{color:var(--orange2)}
+.pay .mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
+.pay-note{color:var(--muted);font-size:14px;margin:12px 0}
+.pay [hidden]{display:none!important}
+@media (max-width:680px){.pay-row{flex-wrap:wrap}.pay-row>span{min-width:0;width:100%}}
 .kv{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .kv span{color:var(--muted)}.kv b{text-align:right;word-break:break-all}
 .license{font:700 17px ui-monospace,Consolas,monospace;letter-spacing:.04em;word-break:break-all;padding:18px;margin-bottom:12px;
@@ -845,6 +860,19 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <svg class="ic"><use href="#i-clock"/></svg>
       <div><b>Kaydınız onay bekliyor.</b><p>Onaylandığında indirme bağlantılarınız ve lisans kodunuz bu sayfada görünecek.</p></div>
     </div>
+    <section class="pay" id="pPay" hidden>
+      <div class="pay-head">
+        <svg class="ic"><use href="#i-clock"/></svg>
+        <div><b>Ödeme bekleniyor</b><p>Seçtiğiniz ROM: <b id="payRom"></b><span id="payAmountWrap"> · Tutar: <b id="payAmount"></b></span></p></div>
+      </div>
+      <p class="pay-lead">Aşağıdaki hesaba havale/EFT yapın. <b>Açıklama</b> alanına mutlaka verilen metni yazın; ödemeniz bu kodla eşleştirilir.</p>
+      <div class="pay-row"><span>Alıcı adı soyadı</span><b id="payHolder"></b><button class="btn ghost sm" type="button" data-copy="payHolder">Kopyala</button></div>
+      <div class="pay-row" id="payBankRow"><span>Banka</span><b id="payBank"></b></div>
+      <div class="pay-row"><span>IBAN</span><b id="payIban" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payIban">Kopyala</button></div>
+      <div class="pay-row hl"><span>Açıklama</span><b id="payDesc" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payDesc">Kopyala</button></div>
+      <p class="pay-note" id="payNote"></p>
+      <a class="btn tg sm" id="payTelegram" target="_blank" rel="noopener">Dekontu Telegram'dan gönder</a>
+    </section>
     <div class="notice info" id="pNote" hidden><svg class="ic"><use href="#i-check"/></svg><div><p id="pNoteText"></p></div></div>
 
     <div class="cards">
@@ -977,7 +1005,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       },
       apiRegister: function () { return { ok: true, data: { status: 'Beklemede' } }; },
       apiPanel: function () {
-        return { ok: true, data: {
+        if (!/[?&]demoPay=1/.test(location.search)) return { ok: true, data: {
           name: 'Demo Müşteri', email: state.email || 'demo@ornek.com', device: 'popsicle',
           deviceName: 'Xiaomi 17 Pro Max', serial: 'ABC123XYZ', status: 'Aktif', active: true,
           license: 'FMK1-DEMO-4F7A-92KD-XXXX', note: '', version: pub.version,
@@ -985,6 +1013,16 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           latestVersion: decodeURIComponent((location.search.match(/[?&]demoLatest=([^&]+)/) || [])[1] || ''),
           versionProp: 'ro.mi.os.version.incremental', updateUrl: 'https://example.com/guncelleme',
           telegram: pub.telegram, announcement: '' } };
+        var payDemo = /[?&]demoPay=1/.test(location.search);
+        return { ok: true, data: { name: 'Demo Müşteri', email: state.email || 'demo@ornek.com', device: 'popsicle',
+          deviceName: 'Xiaomi 17 Pro Max', serial: 'ABC123XYZ', status: payDemo ? 'Beklemede' : 'Aktif', active: !payDemo,
+          license: payDemo ? '' : 'FMK1-DEMO-4F7A-92KD-XXXX', note: '', version: pub.version,
+          romUrl: payDemo ? '' : 'https://example.com/rom', toolUrl: payDemo ? '' : 'https://example.com/arac',
+          latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
+          telegram: pub.telegram, announcement: '',
+          payment: /[?&]demoPay=1/.test(location.search) ? { iban: 'TR000000000000000000000000',
+            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '750 TL', description: 'FMKOS FMK-AB12CD',
+            code: 'FMK-AB12CD', note: 'Ödemenizi yaptıktan sonra dekontu Telegram üzerinden iletin.' } : null } };
       }
     };
     return new Promise(function (resolve) {
@@ -1161,12 +1199,50 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     setLink($('pRom'), p.romUrl);
     setLink($('pTool'), p.toolUrl);
     setLink($('pTelegram'), p.telegram);
+    renderPayment(p);
 
     // Güncelleme denetimi yalnızca lisanslı (indirmeye hakkı olan) müşteriye görünür.
     state.update = { prop: p.versionProp || 'ro.mi.os.version.incremental', latest: p.latestVersion || '', url: p.updateUrl || '' };
     $('pUpdateCard').hidden = !p.license;
     $('updStatus').hidden = true;
     $('btnUpdateDownload').hidden = true;
+  }
+
+  /** IBAN'ı 4'lü gruplar hâlinde gösterir (kopyalarken boşluksuz verilir). */
+  function groupIban(iban) { return String(iban).replace(/(.{4})/g, '$1 ').trim(); }
+
+  function renderPayment(p) {
+    var pay = p.payment;
+    $('pPay').hidden = !pay;
+    if (!pay) return;
+    // Ödeme kutusu görünürken genel "onay bekliyor" uyarısı tekrar olmasın.
+    $('pPending').hidden = true;
+    $('payRom').textContent = (p.deviceName || '') + ' · ' + (p.version || '');
+    $('payAmountWrap').hidden = !pay.amount;
+    $('payAmount').textContent = pay.amount || '';
+    $('payHolder').textContent = pay.holder || '—';
+    $('payBankRow').hidden = !pay.bank;
+    $('payBank').textContent = pay.bank || '';
+    $('payIban').textContent = groupIban(pay.iban);
+    $('payIban').dataset.raw = pay.iban;
+    $('payDesc').textContent = pay.description;
+    $('payNote').hidden = !pay.note;
+    $('payNote').textContent = pay.note || '';
+    $('payTelegram').hidden = !p.telegram;
+    setLink($('payTelegram'), p.telegram);
+  }
+
+  function copyField(id) {
+    var el = $(id);
+    var text = el.dataset.raw || el.textContent;
+    var fallback = function () {
+      var t = document.createElement('textarea');
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); toast('Kopyalandı'); } catch (e) { toast('Kopyalanamadı'); }
+      document.body.removeChild(t);
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Kopyalandı'); }, fallback);
+    else fallback();
   }
 
   function loadPanel(token) {
@@ -1256,6 +1332,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       if (go) { showView('landing'); goTo(go.dataset.go); return; }
       var auth = e.target.closest('[data-auth]');
       if (auth) { openAuth(auth.dataset.auth, auth.dataset.device); return; }
+      var copy = e.target.closest('[data-copy]');
+      if (copy) { copyField(copy.dataset.copy); return; }
       var tab = e.target.closest('[data-tab]');
       if (tab) showPane(tab.dataset.tab === 'register' ? 'formRegister' : 'formEmail');
     });
