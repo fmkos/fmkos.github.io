@@ -270,6 +270,21 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .serial-hint.ok b{color:var(--ok)}
 .serial-hint.warn{color:var(--warn)}
 @media (max-width:680px){.serial-row{flex-direction:column}.serial-row .btn{width:100%}}
+.serial-row input[readonly]{cursor:default;font-family:ui-monospace,Consolas,monospace;letter-spacing:.03em}
+.serial-row.done input{border-color:var(--ok)}
+.usb-help{margin:10px 0 2px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.usb-help summary{cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:700;color:var(--blue2);list-style:none}
+.usb-help summary::-webkit-details-marker{display:none}
+.usb-help summary::before{content:'?';display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;
+  background:rgba(30,155,255,.18);font-size:12px}
+.usb-help summary small{color:var(--dim);font-weight:500}
+.usb-help ol{margin:0;padding:0 16px 4px 34px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.usb-help li{margin:6px 0}.usb-help li b{color:var(--silver)}
+.usb-tip{color:var(--dim);font-size:12.5px;line-height:1.5;margin:6px 14px 10px}
+.usb-tip code{font-family:ui-monospace,Consolas,monospace;color:var(--silver)}
+.pay.serial-need{border-color:rgba(30,155,255,.45);background:linear-gradient(180deg,rgba(30,155,255,.1),rgba(30,155,255,.03))}
+.pay.serial-need .pay-head>.ic{color:var(--blue2)}
+.serial-need .serial-row{margin-top:14px}
 .upd-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .upd-status{margin-top:14px;padding:14px 16px;border-radius:13px;font-size:14.5px;line-height:1.55;font-weight:600;
   background:rgba(255,255,255,.03);border:1px solid var(--line2);color:var(--muted)}
@@ -736,12 +751,30 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <label><input type="radio" name="regDevice" value="pandora"><span><b>17 Pro</b><small>pandora</small></span></label>
             <label><input type="radio" name="regDevice" value="popsicle"><span><b>17 Pro Max</b><small>popsicle</small></span></label>
           </div>
-          <label for="regSerial">Telefon seri no <small>(isteğe bağlı)</small></label>
-          <div class="serial-row">
-            <input id="regSerial" maxlength="40" autocomplete="off" placeholder="Boş bırakabilirsiniz">
-            <button class="btn ghost" type="button" id="readSerial"><svg class="ic"><use href="#i-usb"/></svg><span>Seri No Oku</span></button>
+          <div id="serialDesktop">
+            <label for="regSerial">Telefon seri no <small>(zorunlu — lisansınız bu seriye bağlanır)</small></label>
+            <div class="serial-row">
+              <input id="regSerial" maxlength="24" autocomplete="off" readonly placeholder="Otomatik dolar">
+              <button class="btn primary" type="button" id="readSerial" data-serial-btn="regSerial"><svg class="ic"><use href="#i-usb"/></svg><span>Seri No Oku</span></button>
+            </div>
+            <p class="serial-hint" id="serialHint" data-serial-hint>Telefonu kabloyla bağlayıp <b>Seri No Oku</b>'ya basın; açılan pencereden telefonunuzu seçin.</p>
+            <details class="usb-help">
+              <summary>USB hata ayıklama nasıl açılır? <small>(1 dakika)</small></summary>
+              <ol>
+                <li><b>Ayarlar → Telefon hakkında</b>'ya girin, <b>İşletim sistemi sürümü</b>'ne art arda <b>7 kez</b> dokunun. "Artık geliştiricisiniz" yazısı çıkar.</li>
+                <li><b>Ayarlar → Ek ayarlar → Geliştirici seçenekleri</b>'ni açın.</li>
+                <li><b>USB hata ayıklama</b>'yı açın ve uyarıyı onaylayın.</li>
+                <li>Telefonu <b>veri aktaran</b> bir kabloyla bilgisayara takın. Telefonda "USB hata ayıklamaya izin verilsin mi?" sorusu çıkarsa <b>Bu bilgisayara her zaman izin ver</b>'i işaretleyip <b>İzin ver</b>'e basın.</li>
+                <li><b>Seri No Oku</b>'ya basın, listeden telefonunuzu seçip <b>Bağlan</b> deyin. Seri saniyeler içinde dolar.</li>
+              </ol>
+              <p class="usb-tip">Telefon listede çıkmıyorsa: başka bir kablo/USB girişi deneyin, açık olan ADB/Mi Flash/Kurulum Aracı programlarını kapatın. Windows'ta Google USB sürücüsü gerekebilir. Chrome veya Edge kullanın.</p>
+              <p class="usb-tip"><button class="link" type="button" id="serialManual">Seriyi elle gireceğim</button> (komut satırında <code>adb get-serialno</code> çıktısı)</p>
+            </details>
           </div>
-          <p class="serial-hint" id="serialHint">Telefonu kabloyla bağlayın; <b>Geliştirici seçenekleri</b> ve <b>USB hata ayıklama</b> açık olsun, sonra "Seri No Oku"ya basın; seri otomatik dolar (Chrome veya Edge). Zorunlu değil, boş da bırakabilirsiniz.</p>
+          <div class="notice info serial-mobile" id="serialMobile" hidden>
+            <svg class="ic"><use href="#i-usb"/></svg>
+            <div><b>Mobilden kayıt oluyorsunuz</b><p>Telefon kendi seri numarasını tarayıcıya vermez. Kaydınızı şimdi tamamlayın; ROM kurulumu zaten bilgisayarla yapıldığı için seri numaranızı <b>bilgisayardan panelinize girip tek tıkla</b> okutacaksınız.</p></div>
+          </div>
           <label for="regContact">Telegram <small>(isteğe bağlı)</small></label>
           <input id="regContact" maxlength="60" placeholder="@kullanici" autocomplete="off">
           <input id="regWebsite" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -860,6 +893,18 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <svg class="ic"><use href="#i-clock"/></svg>
       <div><b>Kaydınız onay bekliyor.</b><p>Onaylandığında indirme bağlantılarınız ve lisans kodunuz bu sayfada görünecek.</p></div>
     </div>
+    <section class="pay serial-need" id="pSerialNeed" hidden>
+      <div class="pay-head">
+        <svg class="ic"><use href="#i-usb"/></svg>
+        <div><b>Seri numaranızı ekleyin</b><p>Lisansınız telefonunuzun seri numarasına bağlanır. Bilgisayardan telefonu kabloyla bağlayıp okutun.</p></div>
+      </div>
+      <div class="serial-row" id="pSerialRow">
+        <input id="pSerialInput" maxlength="24" autocomplete="off" readonly placeholder="Otomatik dolar">
+        <button class="btn primary" type="button" data-serial-btn="pSerialInput"><svg class="ic"><use href="#i-usb"/></svg><span>Seri No Oku</span></button>
+      </div>
+      <p class="serial-hint" id="pSerialHint" data-serial-hint>USB hata ayıklama açık olmalı. Okunan seri otomatik kaydedilir.</p>
+      <p class="serial-hint warn" id="pSerialMobile" hidden>Bu adım bilgisayar gerektirir. Panelinize bilgisayardan (Chrome veya Edge) giriş yapın.</p>
+    </section>
     <section class="pay" id="pPay" hidden>
       <div class="pay-head">
         <svg class="ic"><use href="#i-clock"/></svg>
@@ -1004,6 +1049,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           : { ok: false, error: 'Kod hatalı veya süresi dolmuş.' };
       },
       apiRegister: function () { return { ok: true, data: { status: 'Beklemede' } }; },
+      apiSetSerial: function () { return answers.apiPanel(); },
       apiPanel: function () {
         if (!/[?&]demoPay=1/.test(location.search)) return { ok: true, data: {
           name: 'Demo Müşteri', email: state.email || 'demo@ornek.com', device: 'popsicle',
@@ -1015,7 +1061,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           telegram: pub.telegram, announcement: '' } };
         var payDemo = /[?&]demoPay=1/.test(location.search);
         return { ok: true, data: { name: 'Demo Müşteri', email: state.email || 'demo@ornek.com', device: 'popsicle',
-          deviceName: 'Xiaomi 17 Pro Max', serial: 'ABC123XYZ', status: payDemo ? 'Beklemede' : 'Aktif', active: !payDemo,
+          deviceName: 'Xiaomi 17 Pro Max', serial: payDemo ? '' : 'ABC123XYZ', needSerial: payDemo,
+          status: payDemo ? 'Beklemede' : 'Aktif', active: !payDemo,
           license: payDemo ? '' : 'FMK1-DEMO-4F7A-92KD-XXXX', note: '', version: pub.version,
           romUrl: payDemo ? '' : 'https://example.com/rom', toolUrl: payDemo ? '' : 'https://example.com/arac',
           latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
@@ -1153,13 +1200,20 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       name: $('regName').value.trim(),
       email: $('regEmail').value.trim().toLowerCase(),
       device: device ? device.value : '',
-      serial: $('regSerial').value.trim(),
+      serial: IS_MOBILE ? '' : $('regSerial').value.replace(/\s+/g, ''),
+      serialLater: IS_MOBILE,
       contact: $('regContact').value.trim(),
       website: $('regWebsite').value
     };
     if (form.name.length < 3) { showMsg('Lütfen adınızı ve soyadınızı girin.'); $('regName').focus(); return; }
     if (!validEmail(form.email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('regEmail').focus(); return; }
     if (!form.device) { showMsg('Lütfen cihazınızı seçin.'); return; }
+    if (!IS_MOBILE && !SERIAL_RE.test(form.serial)) {
+      showMsg(form.serial ? 'Seri numarası geçersiz; yalnızca harf ve rakam olmalı.'
+        : 'Telefon seri numarası gerekli. Telefonu bağlayıp "Seri No Oku"ya basın.');
+      $('readSerial').focus();
+      return;
+    }
     busy(true);
     call('apiRegister', [form]).then(function () {
       $('formRegister').reset();
@@ -1200,6 +1254,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     setLink($('pTool'), p.toolUrl);
     setLink($('pTelegram'), p.telegram);
     renderPayment(p);
+    $('pSerialNeed').hidden = !p.needSerial;
+    $('pSerialRow').hidden = !HAS_USB;
+    $('pSerialMobile').hidden = HAS_USB;
 
     // Güncelleme denetimi yalnızca lisanslı (indirmeye hakkı olan) müşteriye görünür.
     state.update = { prop: p.versionProp || 'ro.mi.os.version.incremental', latest: p.latestVersion || '', url: p.updateUrl || '' };
@@ -1355,40 +1412,102 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   // "adb devices" ile okudugu seriyle ayni oldugundan uretilen lisans aktivasyonda birebir eslesir.
   var ADB_IF = { classCode: 0xff, subclassCode: 0x42, protocolCode: 0x01 };
 
-  function serialStatus(msg, kind) {
-    var el = $('serialHint');
-    if (!el) return;
-    el.innerHTML = msg;
-    el.className = 'serial-hint' + (kind ? ' ' + kind : '');
+  var SERIAL_RE = /^[A-Za-z0-9]{6,24}$/;
+  /** Telefon/tablet tarayıcısı: WebUSB ile kendi serisini okuyamaz; seri panelden bilgisayarla eklenir. */
+  var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var HAS_USB = !!(navigator.usb && navigator.usb.requestDevice) && !IS_MOBILE;
+
+  function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  function serialStatus(hintEl, msg, kind) {
+    if (!hintEl) return;
+    hintEl.innerHTML = msg;
+    hintEl.className = 'serial-hint' + (kind ? ' ' + kind : '');
   }
 
-  function bindSerialReader() {
-    var btn = $('readSerial');
-    if (!btn) return;
-    if (!(navigator.usb && navigator.usb.requestDevice)) {
+  function hasSerial(dev) { return dev && SERIAL_RE.test(String(dev.serialNumber || '').trim()); }
+
+  /**
+   * ADB arayüzündeki seri numarasını okur. Bu sitenin daha önce izin aldığı telefon takılıysa
+   * seçim penceresi hiç açılmadan doğrudan okunur; ilk seferde tarayıcının kendi penceresi çıkar
+   * (güvenlik gereği konumu ve görünümü site tarafından değiştirilemez).
+   */
+  function readAdbSerial(onPicker) {
+    return navigator.usb.getDevices().then(function (list) {
+      var known = list.filter(hasSerial);
+      if (known.length === 1) return known[0];
+      onPicker();
+      return navigator.usb.requestDevice({ filters: [ADB_IF] });
+    }).then(function (dev) {
+      var sn = String((dev && dev.serialNumber) || '').trim();
+      if (!SERIAL_RE.test(sn)) {
+        var e = new Error('noserial'); e.name = 'NoSerial'; throw e;
+      }
+      return sn;
+    });
+  }
+
+  function serialError(err) {
+    if (err && err.name === 'NotFoundError') {
+      return 'Telefon seçilmedi ya da listede görünmedi. <b>USB hata ayıklama</b> açık mı ve telefondaki izin sorusunu onayladınız mı? Aşağıdaki adımlara göz atın.';
+    }
+    if (err && err.name === 'NoSerial') {
+      return 'Telefon bulundu ama seri okunamadı. Telefonda <b>USB hata ayıklama</b> açık olmalı.';
+    }
+    if (err && (err.name === 'SecurityError' || err.name === 'NetworkError')) {
+      return 'Telefon başka bir program tarafından kullanılıyor olabilir. ADB/Mi Flash/Kurulum Aracı\'nı kapatıp tekrar deneyin.';
+    }
+    return 'Telefon okunamadı. Kabloyu kontrol edip tekrar deneyin.';
+  }
+
+  /** data-serial-btn düğmelerini bağlar; okunan seri hedef alana yazılır, onRead varsa çağrılır. */
+  function bindSerialButton(btn, onRead) {
+    var input = $(btn.dataset.serialBtn);
+    var box = btn.closest('#serialDesktop, .serial-need');
+    var hint = box && box.querySelector('[data-serial-hint]');
+    btn.title = 'Telefonu USB ile bağlayın (USB hata ayıklama açık). Seri numarası otomatik okunur.';
+    if (!HAS_USB) {
       btn.disabled = true;
-      serialStatus('Bu tarayıcı USB cihaz okumayı desteklemiyor. <b>Chrome</b> veya <b>Edge</b> kullanın ya da seriyi elle yazın.', 'warn');
+      serialStatus(hint, 'Bu tarayıcı USB ile telefon okuyamıyor. Bilgisayarda <b>Chrome</b> veya <b>Edge</b> kullanın.', 'warn');
       return;
     }
     btn.addEventListener('click', function () {
       btn.disabled = true;
-      serialStatus('Telefon seçim penceresi açılıyor… Listeden telefonunuzu seçip "Bağlan"a basın.');
-      navigator.usb.requestDevice({ filters: [ADB_IF] }).then(function (dev) {
-        var sn = ((dev && dev.serialNumber) || '').trim();
-        if (!sn) {
-          serialStatus('Telefon seçildi ama seri numarası okunamadı. Telefonda <b>USB hata ayıklama</b> açık olmalı. Seriyi elle de yazabilirsiniz.', 'warn');
-          return;
-        }
-        $('regSerial').value = sn;
-        var safe = sn.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
-        serialStatus('Seri numarası okundu: <b>' + safe + '</b>', 'ok');
+      serialStatus(hint, 'Telefon aranıyor…');
+      readAdbSerial(function () {
+        serialStatus(hint, 'Tarayıcının açtığı küçük pencereden telefonunuzu seçip <b>Bağlan</b>\'a basın.');
+      }).then(function (sn) {
+        input.value = sn;
+        input.closest('.serial-row').classList.add('done');
+        serialStatus(hint, '✓ Seri numarası okundu: <b>' + escHtml(sn) + '</b>', 'ok');
+        if (onRead) onRead(sn, hint);
       }).catch(function (err) {
-        if (err && err.name === 'NotFoundError') {
-          serialStatus('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın (Windows\'ta Google USB sürücüsü gerekebilir), sonra tekrar "Seri No Oku"ya basın. Olmazsa seriyi elle yazın.', 'warn');
-        } else {
-          serialStatus('Telefon okunamadı. Kabloyu kontrol edip tekrar deneyin ya da seriyi elle yazın.', 'warn');
-        }
+        serialStatus(hint, serialError(err), 'warn');
+        var help = box && box.querySelector('.usb-help');
+        if (help && err && err.name !== 'SecurityError') help.open = true;
       }).then(function () { btn.disabled = false; });
+    });
+  }
+
+  function bindSerialReader() {
+    $('serialDesktop').hidden = IS_MOBILE;
+    $('serialMobile').hidden = !IS_MOBILE;
+    $('serialManual').addEventListener('click', function () {
+      var input = $('regSerial');
+      input.readOnly = false;
+      input.placeholder = 'ör. 1a2b3c4d';
+      input.focus();
+    });
+    bindSerialButton($('readSerial'));
+    bindSerialButton(document.querySelector('[data-serial-btn="pSerialInput"]'), function (sn, hint) {
+      busy(true);
+      call('apiSetSerial', [store('get'), sn]).then(function (p) {
+        renderPanel(p);
+        toast('Seri numarası kaydedildi');
+      }).catch(function (err) {
+        serialStatus(hint, escHtml(err.message), 'warn');
+      }).then(function () { busy(false); });
     });
   }
 
