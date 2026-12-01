@@ -710,7 +710,12 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
       <!-- Giriş / Kayıt kartı -->
       <aside class="auth" id="auth" aria-label="Müşteri girişi">
-        <div class="tabs" role="tablist">
+        <div id="paneLogged" hidden>
+          <h3>Oturumunuz açık</h3>
+          <p class="muted">Lisansınız, indirmeleriniz ve güncellemeleriniz panelinizde.</p>
+          <button class="btn primary" type="button" data-auth="login">Panelime Git</button>
+        </div>
+        <div class="tabs" role="tablist" id="authTabs">
           <button role="tab" id="tabLogin" aria-selected="true" data-tab="login">Giriş Yap</button>
           <button role="tab" id="tabRegister" aria-selected="false" data-tab="register">Kayıt Ol</button>
         </div>
@@ -1228,14 +1233,25 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   }
 
   /* ---------- panel ---------- */
+  /** Giriş yapılmışken ana sayfa gezilebilir; üstte "Giriş Yap" yerine "Panelim" ve "Çıkış" görünür. */
   function showView(view) {
     var isPanel = view === 'panel';
-    if (isPanel === !$('panel').hidden) return;
     $('landing').hidden = isPanel;
     $('panel').hidden = !isPanel;
     $('navLinks').hidden = isPanel;
     $('navLogin').hidden = isPanel;
-    $('navLogout').hidden = !isPanel;
+    $('navLogin').textContent = state.loggedIn ? 'Panelim' : 'Giriş Yap';
+    $('navLogout').hidden = !state.loggedIn;
+    // Giriş kartı: oturum açıkken form yerine "Panelime Git" görünür.
+    $('paneLogged').hidden = !state.loggedIn;
+    $('authTabs').hidden = state.loggedIn;
+    if (state.loggedIn) PANES.forEach(function (p) { $(p).hidden = true; });
+    else if (PANES.every(function (p) { return $(p).hidden; })) showPane('formEmail');
+  }
+
+  function openPanel() {
+    showView('panel');
+    window.scrollTo(0, 0);
   }
 
   function renderPanel(p) {
@@ -1395,13 +1411,14 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
     document.addEventListener('click', function (e) {
       var go = e.target.closest('[data-go]');
-      if (go) {
-        // Giriş yapılmışsa logo/banner kullanıcıyı paneline götürür; oturum kapanmış gibi görünmez.
-        if (state.loggedIn && go.dataset.go === 'top') { showView('panel'); window.scrollTo(0, 0); return; }
-        showView('landing'); goTo(go.dataset.go); return;
-      }
+      if (go) { showView('landing'); goTo(go.dataset.go); return; }
       var auth = e.target.closest('[data-auth]');
-      if (auth) { openAuth(auth.dataset.auth, auth.dataset.device); return; }
+      if (auth) {
+        // Oturum açıkken giriş/kayıt butonları tekrar giriş istemez, panele götürür.
+        if (state.loggedIn) { openPanel(); return; }
+        openAuth(auth.dataset.auth, auth.dataset.device);
+        return;
+      }
       var copy = e.target.closest('[data-copy]');
       if (copy) { copyField(copy.dataset.copy); return; }
       var tab = e.target.closest('[data-tab]');
