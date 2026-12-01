@@ -919,7 +919,6 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <div class="pay-row hl"><span>Açıklama</span><b id="payDesc" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payDesc">Kopyala</button></div>
       <p class="pay-note" id="payNote"></p>
       <div class="pay-actions">
-        <button class="btn primary sm" type="button" id="payDone">Ödemeyi yaptım</button>
         <a class="btn tg sm" id="payTelegram" target="_blank" rel="noopener">Dekontu Telegram'dan gönder</a>
       </div>
     </section>
@@ -1504,17 +1503,6 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       input.readOnly = false;
       input.placeholder = 'ör. 1a2b3c4d';
       input.focus();
-    });
-    $('payDone').addEventListener('click', function () {
-      var btn = $('payDone');
-      btn.disabled = true;
-      call('apiReportPayment', [store('get')]).then(function () {
-        btn.textContent = 'Bildirildi ✓';
-        toast('Ödeme bildiriminiz iletildi. Onaylanınca e-posta alacaksınız.');
-      }).catch(function (err) {
-        btn.disabled = false;
-        toast(err.message);
-      });
     });
     bindSerialButton($('readSerial'));
     bindSerialButton(document.querySelector('[data-serial-btn="pSerialInput"]'), function (sn, hint) {
