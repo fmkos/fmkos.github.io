@@ -1310,11 +1310,14 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   function loadPanel(token) {
     busy(true);
     return call('apiPanel', [token]).then(function (p) {
+      state.loggedIn = true;
       renderPanel(p);
       showView('panel');
       window.scrollTo(0, 0);
     }).catch(function (err) {
+      state.loggedIn = false;
       store('del');
+      $('landing').hidden = false;
       showView('landing');
       showPane('formEmail');
       showMsg(err.message);
@@ -1322,6 +1325,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   }
 
   function logout() {
+    state.loggedIn = false;
     store('del');
     state.email = '';
     showView('landing');
@@ -1391,7 +1395,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
     document.addEventListener('click', function (e) {
       var go = e.target.closest('[data-go]');
-      if (go) { showView('landing'); goTo(go.dataset.go); return; }
+      if (go) {
+        // Giriş yapılmışsa logo/banner kullanıcıyı paneline götürür; oturum kapanmış gibi görünmez.
+        if (state.loggedIn && go.dataset.go === 'top') { showView('panel'); window.scrollTo(0, 0); return; }
+        showView('landing'); goTo(go.dataset.go); return;
+      }
       var auth = e.target.closest('[data-auth]');
       if (auth) { openAuth(auth.dataset.auth, auth.dataset.device); return; }
       var copy = e.target.closest('[data-copy]');
@@ -1943,7 +1951,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   rearDemos();
   call('apiPublic').then(applyPublic).catch(function () { applyPublic({}); /* varsayılan metinler kalır */ });
   var saved = store('get');
-  if (saved) loadPanel(saved);
+  if (saved) {
+    // Kayıtlı oturum: panel gelene kadar giriş formunu gösterme (yalnızca yükleniyor göstergesi).
+    $('landing').hidden = true;
+    loadPanel(saved);
+  }
 })();
 </script>
 
