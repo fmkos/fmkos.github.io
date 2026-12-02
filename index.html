@@ -629,6 +629,25 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     radial-gradient(circle at 50% 50%,#0a0f1a 0 30%,#1d3d6e 42%,#0a1426 55%,#000 64%,#2b2f36 69%,#0d0f12 75%,#4b515a 80%,#16181c 88%);
   box-shadow:0 0 0 .2em #8a9099,0 0 0 .38em #15171b,0 .3em .6em rgba(0,0,0,.6)}
 
+
+/* ---- Fotogerçekçi cihaz görselleri ---- */
+.dev-shot{display:block;pointer-events:none;user-select:none;filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.device{min-height:320px}
+.device-text{max-width:58%}
+.dev-shot.mini{position:absolute;right:28px;top:26px;width:150px;height:auto;transform:rotate(6deg);transition:transform .35s}
+.device:hover .dev-shot.mini{transform:rotate(2deg) translateY(-12px)}
+.d-ultra{min-height:330px}
+.d-ultra .dev-shot.mini{width:170px;right:60px;top:22px}
+.ultra-visual .dev-shot{position:absolute;width:210px;height:auto}
+.ultra-visual .u-white{left:10%;top:30px;transform:rotate(-7deg);animation:floatA 6s ease-in-out infinite}
+.ultra-visual .u-black{right:8%;top:70px;width:230px;transform:rotate(5deg);animation:floatB 7s ease-in-out infinite;z-index:1}
+@media (max-width:1020px){.ultra-visual .dev-shot{width:180px}.ultra-visual .u-black{width:195px}}
+@media (max-width:680px){
+  .device-text{max-width:62%}
+  .dev-shot.mini{width:105px;right:14px;top:30px}.d-ultra .dev-shot.mini{width:115px;right:14px}
+  .ultra-visual .dev-shot{width:140px}.ultra-visual .u-black{width:150px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
@@ -941,32 +960,21 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <p>17 Pro'ya özel FMKOS derlemesi ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version>OS3.0.570.0.FMK</span>
             <button class="btn primary sm" data-auth="register" data-device="pandora">Bu cihazla kayıt ol</button></div>
-          <div class="phone p-pro mini" aria-hidden="true">
-            <div class="island"><div class="lenses"><i></i><i></i></div>
-              <div class="rear clock"><span class="hand hh"></span><span class="hand mm"></span></div></div>
-            <div class="sensors"><i></i><b></b></div>
-          </div>
+          <img class="dev-shot mini" src="https://fmkos.github.io/img/pro.webp" alt="Xiaomi 17 Pro, FMKOS" loading="lazy" decoding="async">
         </article>
         <article class="device d-max">
           <div class="device-text"><span class="tag">POPSICLE</span><h3>Xiaomi 17 Pro Max</h3>
             <p>17 Pro Max için optimize edilmiş FMKOS derlemesi ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version>OS3.0.570.0.FMK</span>
             <button class="btn primary sm" data-auth="register" data-device="popsicle">Bu cihazla kayıt ol</button></div>
-          <div class="phone p-max mini" aria-hidden="true">
-            <div class="island"><div class="lenses"><i></i><i></i></div>
-              <div class="rear widget"><b>09:05</b><span>Süper Ada</span></div></div>
-            <div class="sensors"><i></i><b></b></div>
-          </div>
+          <img class="dev-shot mini" src="https://fmkos.github.io/img/promax.webp" alt="Xiaomi 17 Pro Max, FMKOS" loading="lazy" decoding="async">
         </article>
         <article class="device d-ultra">
           <div class="device-text"><span class="tag">NEZHA · YENİ</span><h3>Xiaomi 17 Ultra</h3>
             <p>Android 17 tabanlı HyperOS 4 Global FMKOS derlemesi, %100 Türkçe ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version="nezha">OS4.0.57.0.FMK</span>
             <button class="btn primary sm" data-auth="register" data-device="nezha">Bu cihazla kayıt ol</button></div>
-          <div class="phone p-ultra mini" aria-hidden="true">
-            <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
-            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
-          </div>
+          <img class="dev-shot mini" src="https://fmkos.github.io/img/ultra_black.webp" alt="Xiaomi 17 Ultra, FMKOS" loading="lazy" decoding="async">
         </article>
       </div>
     </section>
@@ -996,14 +1004,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       </div>
       <div class="ultra-visual" aria-hidden="true">
         <div class="ring r1"></div>
-        <div class="phone p-ultra u-white" title="Buz Beyazı">
-          <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
-            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
-        </div>
-        <div class="phone p-ultra u-black" title="Gece Siyahı">
-          <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
-            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
-        </div>
+        <img class="dev-shot u-white" src="https://fmkos.github.io/img/ultra_white.webp" alt="Xiaomi 17 Ultra Buz Beyazı, FMKOS" loading="lazy" decoding="async">
+        <img class="dev-shot u-black" src="https://fmkos.github.io/img/ultra_black.webp" alt="Xiaomi 17 Ultra Gece Siyahı, FMKOS" loading="lazy" decoding="async">
         <span class="float u1"><i class="dot"></i>Android 17</span>
         <span class="float u2"><i class="dot"></i>%100 Türkçe</span>
       </div>
