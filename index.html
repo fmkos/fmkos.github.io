@@ -527,6 +527,59 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .tap.go{animation:tapfx .7s ease-out}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(16deg)}60%{transform:rotate(-9deg)}}
 @keyframes tapfx{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(1.5)}}
+/* ---- 17 Ultra: telefon görseli (büyük yuvarlak kamera modülü) ---- */
+.p-ultra{width:26em;height:54em;background:linear-gradient(160deg,#3a3f47 0%,#1d2127 50%,#0b0d11 100%);
+  box-shadow:0 4em 7em rgba(0,0,0,.6),inset 0 0 0 .22em rgba(255,255,255,.22),inset 0 .3em .2em rgba(255,255,255,.3)}
+.p-ultra::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 .3em,transparent .3em .6em)}
+.ultra-cam{position:relative;width:19em;height:19em;margin:1.4em auto 0;border-radius:50%;display:grid;grid-template-columns:1fr 1fr;
+  gap:1.2em;padding:2.4em;background:radial-gradient(circle at 35% 30%,#2b3038,#0c0e12 70%);
+  box-shadow:0 0 0 .5em #6d737d,0 0 0 .8em #1a1d22,0 1.2em 2.4em rgba(0,0,0,.55),inset 0 0 1.6em rgba(0,0,0,.8)}
+.ultra-cam i{display:block;border-radius:50%;background:radial-gradient(circle at 34% 30%,#7fa3d9,#15233d 38%,#000 70%);
+  box-shadow:0 0 0 .35em #22262e,0 0 0 .55em #000}
+.ultra-cam b{position:absolute;left:50%;bottom:-.1em;transform:translateX(-50%);font:800 1.3em var(--display);letter-spacing:.2em;color:#d9dde3;
+  background:#0c0e12;padding:.1em .6em;border-radius:1em}
+.d-ultra{grid-column:1/-1;background:radial-gradient(520px 340px at 100% 30%,rgba(255,146,43,.28),transparent 68%),
+  radial-gradient(420px 300px at 70% 100%,rgba(30,155,255,.18),transparent 70%),var(--card)}
+.d-ultra .device-text{max-width:520px}
+.d-ultra .phone.mini{font-size:5px}
+.price-tag{display:inline-block;margin:-10px 0 18px;padding:5px 12px;border-radius:99px;font:800 14px var(--display);
+  background:rgba(255,105,0,.12);border:1px solid rgba(255,146,43,.45);color:var(--orange2);white-space:nowrap}
+.price-tag.lg{margin:0;padding:10px 18px;font-size:17px}
+.price-line{margin:-18px 0 26px;color:var(--muted);font-size:15px}
+.price-line small{display:block;margin-top:4px;color:var(--dim);font-size:12.5px}
+.pay-rate{margin-top:4px;color:var(--dim);font-size:12.5px}
+.new-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font:800 10px var(--display);font-style:normal;
+  letter-spacing:.1em;background:var(--grad);color:var(--ink);vertical-align:middle}
+.device-pick .pick-wide{grid-column:1/-1}
+
+/* ---- 17 Ultra tanıtım bölümü ---- */
+.ultra-show{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.ultra-show .lead{margin-bottom:22px}
+.ultra-specs{display:grid;grid-template-columns:repeat(4,auto);gap:10px;justify-content:start;margin-bottom:26px}
+.ultra-specs span{padding:10px 14px;border:1px solid var(--line2);border-radius:14px;background:var(--card)}
+.ultra-specs small{display:block;font:700 10.5px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.ultra-specs b{display:block;font:800 15px var(--display);color:var(--text);white-space:nowrap}
+.ultra-points{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 28px;padding:0}
+.ultra-points li{display:flex;gap:12px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.ultra-points .ic{flex:none;width:22px;height:22px;color:var(--orange2)}
+.ultra-points b{display:block;margin-bottom:3px}
+.ultra-points span{color:var(--muted);font-size:14px}
+.ultra-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ultra-visual{position:relative;height:520px;font-size:7.4px;display:grid;place-items:center}
+.ultra-visual .phone{transform:rotate(-6deg);animation:floatA 6s ease-in-out infinite}
+.ultra-visual .u1{left:2%;top:60px}.ultra-visual .u2{right:0;bottom:80px;animation-delay:-2s}
+@media (max-width:1020px){
+  .ultra-show{grid-template-columns:1fr}
+  .ultra-visual{height:420px;font-size:6px;order:-1}
+}
+@media (max-width:680px){
+  .ultra-specs{grid-template-columns:1fr 1fr}
+  .ultra-points{grid-template-columns:1fr}
+  .ultra-visual{height:340px;font-size:4.8px}
+  .d-ultra .phone.mini{font-size:3.9px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
@@ -587,7 +640,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <div class="hero-copy">
         <span class="chip"><i class="dot"></i><span data-version>OS3.0.570.0.FMK</span> · Global</span>
         <h1>Xiaomi 17 Pro'nuz <em>tam Türkçe</em> konuşsun.</h1>
-        <p class="lead">FMKOS; Xiaomi 17 Pro ve 17 Pro Max'e özel hazırlanmış, arka ekran ve Süper Ada
+        <p class="lead">FMKOS; Xiaomi 17 Pro, 17 Pro Max ve yeni <b>17 Ultra</b>'ya özel hazırlanmış, arka ekran ve Süper Ada
           özellikleriyle gelen premium Global ROM'dur. ROM, lisans ve kurulum aracı tek panelde.</p>
         <div class="hero-cta">
           <button class="btn primary lg" data-auth="register"><svg class="ic"><use href="#i-bolt"/></svg>Hemen Kayıt Ol</button>
@@ -757,6 +810,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <div class="device-pick" role="radiogroup" aria-label="Cihazınız">
             <label><input type="radio" name="regDevice" value="pandora"><span><b>17 Pro</b><small>pandora</small></span></label>
             <label><input type="radio" name="regDevice" value="popsicle"><span><b>17 Pro Max</b><small>popsicle</small></span></label>
+            <label class="pick-wide"><input type="radio" name="regDevice" value="nezha"><span><b>17 Ultra <i class="new-badge">YENİ</i></b><small>nezha</small></span></label>
           </div>
           <div id="serialDesktop">
             <label for="regSerial">Telefon seri no <small>(zorunlu — lisansınız bu seriye bağlanır)</small></label>
@@ -831,12 +885,15 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
     <section class="section" id="cihazlar">
       <p class="eyebrow">Cihazlar</p>
-      <h2 class="title">İki cihaz, <em>iki özel ROM</em>.</h2>
+      <h2 class="title">Üç cihaz, <em>üç özel ROM</em>.</h2>
+      <p class="price-line">Lisans + kurulum aracı + güncellemeler tek ödemede · fiyatlar güncel kurla TL'ye çevrilir
+        <small data-price-note hidden></small></p>
       <div class="devices">
         <article class="device d-pro">
           <div class="device-text"><span class="tag">PANDORA</span><h3>Xiaomi 17 Pro</h3>
             <p>17 Pro'ya özel FMKOS derlemesi ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version>OS3.0.570.0.FMK</span>
+            <span class="price-tag" data-price="pandora">30 $</span>
             <button class="btn primary sm" data-auth="register" data-device="pandora">Bu cihazla kayıt ol</button></div>
           <div class="phone p-pro mini" aria-hidden="true">
             <div class="island"><div class="lenses"><i></i><i></i></div>
@@ -848,6 +905,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <div class="device-text"><span class="tag">POPSICLE</span><h3>Xiaomi 17 Pro Max</h3>
             <p>17 Pro Max için optimize edilmiş FMKOS derlemesi ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version>OS3.0.570.0.FMK</span>
+            <span class="price-tag" data-price="popsicle">30 $</span>
             <button class="btn primary sm" data-auth="register" data-device="popsicle">Bu cihazla kayıt ol</button></div>
           <div class="phone p-max mini" aria-hidden="true">
             <div class="island"><div class="lenses"><i></i><i></i></div>
@@ -855,6 +913,50 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <div class="sensors"><i></i><b></b></div>
           </div>
         </article>
+        <article class="device d-ultra">
+          <div class="device-text"><span class="tag">NEZHA · YENİ</span><h3>Xiaomi 17 Ultra</h3>
+            <p>Android 17 tabanlı HyperOS 4 Global FMKOS derlemesi, %100 Türkçe ve cihazınıza bağlı lisans.</p>
+            <span class="ver" data-version="nezha">OS4.0.57.0.FMK</span>
+            <span class="price-tag" data-price="nezha">35 $</span>
+            <button class="btn primary sm" data-auth="register" data-device="nezha">Bu cihazla kayıt ol</button></div>
+          <div class="phone p-ultra mini" aria-hidden="true">
+            <div class="ultra-cam"><i></i><i></i><i></i><i></i><b>LEICA</b></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 17 Ultra tanıtım -->
+    <section class="section ultra-show" id="ultra">
+      <div class="ultra-copy">
+        <p class="eyebrow">Yeni · Xiaomi 17 Ultra</p>
+        <h2 class="title">17 Ultra artık <em>FMKOS</em> ile.</h2>
+        <p class="lead">Android 17 tabanlı <b>HyperOS 4 Global</b> üzerine kurulu, baştan sona %100 Türkçe FMKOS.
+          Ultra'nın donanımına göre ayarlandı; günlük kullanımda akıcı, uzun pil ömrüyle sorunsuz.</p>
+        <div class="ultra-specs">
+          <span><small>Android</small><b>17</b></span>
+          <span><small>Sistem</small><b>HyperOS 4 Global</b></span>
+          <span><small>Sürüm</small><b data-version="nezha">OS4.0.57.0.FMK</b></span>
+          <span><small>Dil</small><b>%100 Türkçe</b></span>
+        </div>
+        <ul class="ultra-points">
+          <li><svg class="ic"><use href="#i-bolt"/></svg><div><b>Akıcı arayüz</b><span>Animasyonlar ve geçişler 17 Ultra'nın yüksek yenileme hızına göre ayarlandı; kasma ve gecikme yok.</span></div></li>
+          <li><svg class="ic"><use href="#i-refresh"/></svg><div><b>Pil optimizasyonu</b><span>Gereksiz arka plan servisleri ayıklandı; bekleme tüketimi düşük, gün boyu dayanan pil.</span></div></li>
+          <li><svg class="ic"><use href="#i-shield"/></svg><div><b>Sorunsuz ve kararlı</b><span>Global taban, Google servisleri ve günlük uygulamalarla tam uyum.</span></div></li>
+          <li><svg class="ic"><use href="#i-wand"/></svg><div><b>%100 Türkçe</b><span>Ayarlardan bildirimlere kadar her ekran Türkçe; çeviri eksiği bırakılmadı.</span></div></li>
+        </ul>
+        <div class="ultra-cta">
+          <button class="btn primary lg" data-auth="register" data-device="nezha"><svg class="ic"><use href="#i-bolt"/></svg>17 Ultra ile kayıt ol</button>
+          <span class="price-tag lg" data-price="nezha">35 $</span>
+        </div>
+      </div>
+      <div class="ultra-visual" aria-hidden="true">
+        <div class="ring r1"></div>
+        <div class="phone p-ultra">
+          <div class="ultra-cam"><i></i><i></i><i></i><i></i><b>LEICA</b></div>
+        </div>
+        <span class="float u1"><i class="dot"></i>Android 17</span>
+        <span class="float u2"><i class="dot"></i>%100 Türkçe</span>
       </div>
     </section>
 
@@ -862,7 +964,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <p class="eyebrow">Merak edilenler</p>
       <h2 class="title">Sık sorulan sorular</h2>
       <div class="faq">
-        <details><summary>Hangi cihazlar destekleniyor?</summary><p>Xiaomi 17 Pro (pandora) ve Xiaomi 17 Pro Max (popsicle). Her cihazın ROM dosyası ayrıdır; panel size kendi cihazınızın dosyasını gösterir.</p></details>
+        <details><summary>Hangi cihazlar destekleniyor?</summary><p>Xiaomi 17 Pro (pandora), Xiaomi 17 Pro Max (popsicle) ve Xiaomi 17 Ultra (nezha). Her cihazın ROM dosyası ayrıdır; panel size kendi cihazınızın dosyasını gösterir.</p></details>
         <details><summary>Nasıl giriş yapacağım, şifrem yok?</summary><p>Şifre kullanmıyoruz. Kayıtlı e-posta adresinizi yazarsınız, 10 dakika geçerli 6 haneli kod e-postanıza gelir.</p></details>
         <details><summary>ROM dosyamı nereden indireceğim?</summary><p>Kaydınız onaylandıktan sonra giriş yaptığınızda panelinizde cihazınızın ROM'u ve kurulum aracı görünür. Dosyalar yalnızca kayıt olduğunuz Google hesabıyla açılır; indirirken o hesapla oturum açmış olun. ROM yaklaşık 8 GB'tır.</p></details>
         <details><summary>Kurulumu kim yapıyor?</summary><p>Kurulumu biz yapıyoruz. Dosyaları indirdikten sonra Telegram'dan saat alırsınız; belirlenen saatte bilgisayarınıza uzaktan bağlanır, cihazınıza özel lisansı tanımlar ve kurulumu baştan sona tamamlarız. Sizden yalnızca bilgisayarın açık, telefonun USB ile bağlı olması beklenir.</p></details>
@@ -915,7 +1017,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     <section class="pay" id="pPay" hidden>
       <div class="pay-head">
         <svg class="ic"><use href="#i-clock"/></svg>
-        <div><b>Ödeme bekleniyor</b><p>Seçtiğiniz ROM: <b id="payRom"></b><span id="payAmountWrap"> · Tutar: <b id="payAmount"></b></span></p></div>
+        <div><b>Ödeme bekleniyor</b><p>Seçtiğiniz ROM: <b id="payRom"></b><span id="payAmountWrap"> · Tutar: <b id="payAmount"></b></span></p>
+          <p class="pay-rate" id="payRate" hidden></p></div>
       </div>
       <p class="pay-lead">Aşağıdaki hesaba havale/EFT yapın. <b>Açıklama</b> alanına mutlaka verilen metni yazın; ödemeniz bu kodla eşleştirilir.</p>
       <div class="pay-row"><span>Alıcı adı soyadı</span><b id="payHolder"></b><button class="btn ghost sm" type="button" data-copy="payHolder">Kopyala</button></div>
@@ -1049,7 +1152,10 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
   /** Yerel önizleme için sahte sunucu (Google dışında açıldığında). Kod: 123456 */
   function demoServer(name, args) {
-    var pub = { version: 'OS3.0.570.0.FMK', telegram: DEFAULT_TELEGRAM, announcement: '' };
+    var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
+    var pub = { version: 'OS3.0.570.0.FMK', telegram: DEFAULT_TELEGRAM, announcement: '',
+      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK' },
+      price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35) } };
     var answers = {
       apiPublic: function () { return { ok: true, data: pub }; },
       apiRequestCode: function () { return { ok: true, data: { ttl: 600 } }; },
@@ -1078,7 +1184,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
           telegram: pub.telegram, announcement: '',
           payment: /[?&]demoPay=1/.test(location.search) ? { iban: 'TR000000000000000000000000',
-            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '750 TL', description: 'FMKOS FMK-AB12CD',
+            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', rateNote: '1 $ = 50,84 ₺ (TCMB güncel kur)', description: 'FMKOS FMK-AB12CD',
             code: 'FMK-AB12CD', note: 'Ödemenizi yaptıktan sonra dekontu Telegram üzerinden iletin.' } : null } };
       }
     };
@@ -1298,6 +1404,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('payRom').textContent = (p.deviceName || '') + ' · ' + (p.version || '');
     $('payAmountWrap').hidden = !pay.amount;
     $('payAmount').textContent = pay.amount || '';
+    $('payRate').hidden = !pay.rateNote;
+    $('payRate').textContent = pay.rateNote ? 'Tutar ödeme günündeki ' + pay.rateNote + ' ile hesaplanır.' : '';
     $('payHolder').textContent = pay.holder || '—';
     $('payBankRow').hidden = !pay.bank;
     $('payBank').textContent = pay.bank || '';
@@ -1367,12 +1475,31 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   }
 
   /* ---------- herkese açık bilgiler ---------- */
+  /** Fiyat rozetleri: "30 $ · ≈ 1.526 ₺"; data-price="nezha" cihaza özel fiyatı gösterir. */
+  function applyPrice(info) {
+    var price = info.price;
+    if (!price || !price.usd) return;
+    var note = price.rate ? '1 $ = ' + String(price.rate).replace('.', ',') + ' ₺ · güncel kur' : '';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-price]'), function (el) {
+      var p = (el.dataset.price && info.prices && info.prices[el.dataset.price]) || price;
+      el.textContent = p.usd + ' $' + (p.tryText ? ' · ≈ ' + p.tryText : '');
+      if (note) el.title = note;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-price-note]'), function (el) {
+      el.textContent = note;
+      el.hidden = !note;
+    });
+  }
+
   function applyPublic(info) {
     if (info.version) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-version]'), function (el) {
-        el.textContent = info.version;
+        // data-version="nezha" gibi cihaza özel sürüm; boşsa genel sürüm.
+        var own = el.dataset.version && info.versions ? info.versions[el.dataset.version] : '';
+        el.textContent = own || info.version;
       });
     }
+    applyPrice(info);
     var telegram = info.telegram || DEFAULT_TELEGRAM;
     $('navTelegram').href = telegram;
     $('navTelegram').hidden = false;
