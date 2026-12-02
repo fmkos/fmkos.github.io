@@ -317,12 +317,23 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .card.wide{grid-column:1/-1}
 .card h3{font-size:17px;margin-bottom:16px}
-.pay{margin-bottom:18px;padding:22px;border-radius:18px;border:1px solid rgba(255,105,0,.45);
-  background:linear-gradient(180deg,rgba(255,105,0,.1),rgba(255,105,0,.03))}
-.pay-head{display:flex;gap:14px;align-items:flex-start}
-.pay-head>.ic{font-size:24px;color:var(--orange);margin-top:2px;flex:none}
-.pay-head p{color:var(--muted);font-size:15px}
-.pay-lead{color:var(--muted);font-size:15px;margin:14px 0 6px}
+.pay{margin-bottom:18px;padding:24px;border-radius:20px;border:1px solid var(--line2);
+  background:radial-gradient(420px 200px at 100% 0,rgba(255,146,43,.10),transparent 70%),var(--card)}
+.pay-head{display:flex;gap:14px;align-items:center}
+.pay-head>.ic{font-size:24px;color:var(--orange);flex:none}
+.pay-head b{font-size:18px}
+.pay-head p{color:var(--muted);font-size:14.5px}
+.pay-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;flex:none;background:var(--grad)}
+.pay-badge .ic{width:22px;height:22px;color:var(--ink)}
+.pay-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 4px}
+.pay-item{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.pay-item small{display:block;font:700 11px var(--font);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.pay-item b{display:block;font:800 18px var(--display);color:var(--text)}
+.pay-item span{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
+.pay-item.amount{border-color:rgba(255,146,43,.4);background:rgba(255,105,0,.06)}
+.pay-item.amount b{font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay-lead{color:var(--muted);font-size:14.5px;margin:14px 0 6px}
+@media (max-width:680px){.pay-summary{grid-template-columns:1fr}}
 .pay-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .pay-row>span{color:var(--muted);min-width:130px}
 .pay-row>b{flex:1;word-break:break-all}
@@ -527,18 +538,34 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .tap.go{animation:tapfx .7s ease-out}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(16deg)}60%{transform:rotate(-9deg)}}
 @keyframes tapfx{0%{opacity:.9;transform:scale(.35)}100%{opacity:0;transform:scale(1.5)}}
-/* ---- 17 Ultra: telefon görseli (büyük yuvarlak kamera modülü) ---- */
-.p-ultra{width:26em;height:54em;background:linear-gradient(160deg,#3a3f47 0%,#1d2127 50%,#0b0d11 100%);
-  box-shadow:0 4em 7em rgba(0,0,0,.6),inset 0 0 0 .22em rgba(255,255,255,.22),inset 0 .3em .2em rgba(255,255,255,.3)}
-.p-ultra::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 .3em,transparent .3em .6em)}
-.ultra-cam{position:relative;width:19em;height:19em;margin:1.4em auto 0;border-radius:50%;display:grid;grid-template-columns:1fr 1fr;
-  gap:1.2em;padding:2.4em;background:radial-gradient(circle at 35% 30%,#2b3038,#0c0e12 70%);
-  box-shadow:0 0 0 .5em #6d737d,0 0 0 .8em #1a1d22,0 1.2em 2.4em rgba(0,0,0,.55),inset 0 0 1.6em rgba(0,0,0,.8)}
-.ultra-cam i{display:block;border-radius:50%;background:radial-gradient(circle at 34% 30%,#7fa3d9,#15233d 38%,#000 70%);
-  box-shadow:0 0 0 .35em #22262e,0 0 0 .55em #000}
-.ultra-cam b{position:absolute;left:50%;bottom:-.1em;transform:translateX(-50%);font:800 1.3em var(--display);letter-spacing:.2em;color:#d9dde3;
-  background:#0c0e12;padding:.1em .6em;border-radius:1em}
+/* ---- 17 Ultra: gerçekçi arka yüz (büyük dairesel Leica modülü), iki renk ---- */
+.p-ultra{width:26em;height:54em;padding:0;overflow:hidden;
+  background:linear-gradient(105deg,#1b1e24 0%,#2c3139 38%,#15181d 62%,#0a0b0e 100%);
+  box-shadow:0 4em 7em rgba(0,0,0,.6),inset 0 0 0 .25em #4a5059,inset 0 0 0 .5em #121418,inset .6em 0 1.2em rgba(255,255,255,.08)}
+.p-ultra::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.16) 0%,transparent 28%,transparent 70%,rgba(255,255,255,.05) 100%)}
+.p-ultra.u-white{background:linear-gradient(105deg,#e9edf2 0%,#ffffff 36%,#d7dde5 64%,#bfc7d1 100%);
+  box-shadow:0 4em 7em rgba(0,0,0,.5),inset 0 0 0 .25em #c8ced6,inset 0 0 0 .5em #f4f6f9,inset .6em 0 1.2em rgba(255,255,255,.6)}
+.p-ultra.u-white .phone-name{color:rgba(40,46,56,.55)}
+.ultra-cam{position:absolute;left:50%;top:5.2em;width:19.5em;height:19.5em;margin-left:-9.75em;border-radius:50%;padding:1.1em;
+  background:conic-gradient(from 20deg,#8b929c,#e2e6ea,#7b828c,#c9ced4,#6e757f,#dfe3e7,#8b929c);
+  box-shadow:0 1em 2em rgba(0,0,0,.55),0 0 0 .18em rgba(0,0,0,.6),inset 0 0 0 .2em rgba(255,255,255,.5)}
+.uc-glass{position:relative;width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,#3a414d 0%,#13161c 45%,#050608 100%);
+  box-shadow:inset 0 0 0 .35em #0b0d10,inset 0 .6em 1.4em rgba(255,255,255,.06)}
+.uc-glass i{position:absolute;width:6.3em;height:6.3em;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,rgba(255,255,255,.75) 0 .35em,transparent .5em),
+    radial-gradient(circle at 50% 50%,#0a0f1a 0 34%,#1d3d6e 44%,#0a1426 56%,#000 66%,#2b2f36 70%,#0d0f12 76%,#4b515a 80%,#16181c 86%);
+  box-shadow:0 0 0 .18em #6c737d,0 .25em .5em rgba(0,0,0,.6)}
+.uc-glass .l1{left:50%;top:1.2em;margin-left:-3.15em}
+.uc-glass .l2{left:1.2em;top:50%;margin-top:-3.15em}
+.uc-glass .l3{right:1.2em;top:50%;margin-top:-3.15em}
+.uc-glass .l4{left:50%;bottom:1.2em;margin-left:-3.15em;width:5.2em;height:5.2em;margin-left:-2.6em}
+.uc-glass b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 1.15em var(--display);letter-spacing:.22em;color:#e9ecf0;
+  text-shadow:0 0 .4em rgba(0,0,0,.8)}
+.uc-flash{position:absolute;right:3.2em;top:6em;width:2.2em;height:2.2em;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#fff8e6,#e8d4a6 55%,#8f7d55);box-shadow:0 0 0 .2em rgba(0,0,0,.35)}
+.p-ultra .phone-name{bottom:5em}
 .d-ultra{grid-column:1/-1;background:radial-gradient(520px 340px at 100% 30%,rgba(255,146,43,.28),transparent 68%),
   radial-gradient(420px 300px at 70% 100%,rgba(30,155,255,.18),transparent 70%),var(--card)}
 .d-ultra .device-text{max-width:520px}
@@ -567,7 +594,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .ultra-points span{color:var(--muted);font-size:14px}
 .ultra-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .ultra-visual{position:relative;height:520px;font-size:7.4px;display:grid;place-items:center}
-.ultra-visual .phone{transform:rotate(-6deg);animation:floatA 6s ease-in-out infinite}
+.ultra-visual .phone{position:absolute}
+.ultra-visual .u-white{left:8%;top:30px;transform:rotate(-8deg);animation:floatA 6s ease-in-out infinite}
+.ultra-visual .u-black{right:6%;top:70px;transform:rotate(6deg);animation:floatB 7s ease-in-out infinite}
 .ultra-visual .u1{left:2%;top:60px}.ultra-visual .u2{right:0;bottom:80px;animation-delay:-2s}
 @media (max-width:1020px){
   .ultra-show{grid-template-columns:1fr}
@@ -915,7 +944,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <span class="ver" data-version="nezha">OS4.0.57.0.FMK</span>
             <button class="btn primary sm" data-auth="register" data-device="nezha">Bu cihazla kayıt ol</button></div>
           <div class="phone p-ultra mini" aria-hidden="true">
-            <div class="ultra-cam"><i></i><i></i><i></i><i></i><b>LEICA</b></div>
+            <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
+            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
           </div>
         </article>
       </div>
@@ -946,8 +976,13 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       </div>
       <div class="ultra-visual" aria-hidden="true">
         <div class="ring r1"></div>
-        <div class="phone p-ultra">
-          <div class="ultra-cam"><i></i><i></i><i></i><i></i><b>LEICA</b></div>
+        <div class="phone p-ultra u-white" title="Buz Beyazı">
+          <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
+            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
+        </div>
+        <div class="phone p-ultra u-black" title="Gece Siyahı">
+          <div class="ultra-cam"><div class="uc-glass"><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><b>LEICA</b></div></div>
+            <span class="uc-flash"></span><div class="phone-name">FMKOS</div>
         </div>
         <span class="float u1"><i class="dot"></i>Android 17</span>
         <span class="float u2"><i class="dot"></i>%100 Türkçe</span>
@@ -1010,11 +1045,14 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     </section>
     <section class="pay" id="pPay" hidden>
       <div class="pay-head">
-        <svg class="ic"><use href="#i-clock"/></svg>
-        <div><b>Ödeme bekleniyor</b><p>Seçtiğiniz ROM: <b id="payRom"></b><span id="payAmountWrap"> · Tutar: <b id="payAmount"></b></span></p>
-          <p class="pay-rate" id="payRate" hidden></p></div>
+        <span class="pay-badge"><svg class="ic"><use href="#i-key"/></svg></span>
+        <div><b>Son adım: ödeme</b><p>Ödemeniz onaylanınca lisansınız ve indirmeleriniz bu sayfada açılır.</p></div>
       </div>
-      <p class="pay-lead">Aşağıdaki hesaba havale/EFT yapın. <b>Açıklama</b> alanına mutlaka verilen metni yazın; ödemeniz bu kodla eşleştirilir.</p>
+      <div class="pay-summary">
+        <div class="pay-item"><small>Seçtiğiniz ROM</small><b id="payRom"></b><span id="payRomVer"></span></div>
+        <div class="pay-item amount" id="payAmountWrap"><small>Ödenecek tutar</small><b id="payAmount"></b><span id="payRate"></span></div>
+      </div>
+      <p class="pay-lead">Havale/EFT ile ödeyin. <b>Açıklama</b> alanına aşağıdaki kodu yazmanız yeterli; ödemenizi bu kodla eşleştiriyoruz.</p>
       <div class="pay-row"><span>Alıcı adı soyadı</span><b id="payHolder"></b><button class="btn ghost sm" type="button" data-copy="payHolder">Kopyala</button></div>
       <div class="pay-row" id="payBankRow"><span>Banka</span><b id="payBank"></b></div>
       <div class="pay-row"><span>IBAN</span><b id="payIban" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payIban">Kopyala</button></div>
@@ -1178,7 +1216,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
           telegram: pub.telegram, announcement: '',
           payment: /[?&]demoPay=1/.test(location.search) ? { iban: 'TR000000000000000000000000',
-            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', rateNote: '1 $ = 50,84 ₺ (TCMB güncel kur)', description: 'FMKOS FMK-AB12CD',
+            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', amountTry: '1.526 ₺', amountUsd: '30 $', rateNote: '1 $ = 50,84 ₺ (TCMB kuru)', description: 'FMKOS FMK-AB12CD',
             code: 'FMK-AB12CD', note: 'Ödemenizi yaptıktan sonra dekontu Telegram üzerinden iletin.' } : null } };
       }
     };
@@ -1395,11 +1433,12 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     if (!pay) return;
     // Ödeme kutusu görünürken genel "onay bekliyor" uyarısı tekrar olmasın.
     $('pPending').hidden = true;
-    $('payRom').textContent = (p.deviceName || '') + ' · ' + (p.version || '');
+    $('payRom').textContent = p.deviceName || '';
+    $('payRomVer').textContent = p.version || '';
     $('payAmountWrap').hidden = !pay.amount;
-    $('payAmount').textContent = pay.amount || '';
-    $('payRate').hidden = !pay.rateNote;
-    $('payRate').textContent = pay.rateNote ? 'Tutar ödeme günündeki ' + pay.rateNote + ' ile hesaplanır.' : '';
+    // Büyük TL tutar; altında dolar fiyatı ve kullanılan güncel kur.
+    $('payAmount').textContent = pay.amountTry || pay.amount || '';
+    $('payRate').textContent = [pay.amountUsd, pay.rateNote].filter(Boolean).join(' · ');
     $('payHolder').textContent = pay.holder || '—';
     $('payBankRow').hidden = !pay.bank;
     $('payBank').textContent = pay.bank || '';
