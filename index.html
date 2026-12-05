@@ -366,7 +366,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .license{font:700 17px ui-monospace,Consolas,monospace;letter-spacing:.04em;word-break:break-all;padding:18px;margin-bottom:12px;
   border-radius:13px;background:#060a12;border:1px dashed rgba(255,146,43,.5);color:var(--orange2);text-align:center;user-select:all}
 .hint{color:var(--dim);font-size:13.5px;margin-top:12px}
-.downloads{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.downloads{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .dl{display:flex;align-items:center;gap:14px;padding:16px;border-radius:15px;border:1px solid var(--line2);background:#060a12;transition:.15s}
 .dl b{display:block}.dl small{color:var(--muted);font-size:13px}
 .dl:first-child .f-ic{color:var(--orange2);background:rgba(255,105,0,.13);border-color:rgba(255,146,43,.4)}
@@ -767,8 +767,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
         <p class="lead">FMKOS; Xiaomi 17 Pro, 17 Pro Max ve yeni <b>17 Ultra</b>'ya özel hazırlanmış, arka ekran ve Süper Ada
           özellikleriyle gelen premium Global ROM'dur. ROM, lisans ve kurulum aracı tek panelde.</p>
         <div class="hero-cta">
-          <button class="btn primary lg" data-auth="register"><svg class="ic"><use href="#i-bolt"/></svg>Hemen Kayıt Ol</button>
-          <button class="btn ghost lg" data-auth="login">Giriş Yap<svg class="ic"><use href="#i-arrow"/></svg></button>
+          <button class="btn primary lg" data-auth="register" data-guest><svg class="ic"><use href="#i-bolt"/></svg>Hemen Kayıt Ol</button>
+          <button class="btn ghost lg" data-auth="login"><span data-auth-label>Giriş Yap</span><svg class="ic"><use href="#i-arrow"/></svg></button>
         </div>
         <ul class="hero-points">
           <li><svg class="ic"><use href="#i-check"/></svg>Şifre yok, e-posta koduyla giriş</li>
@@ -1090,7 +1090,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
         <p>Kaydınızı bırakın, onaylandığında ROM'unuz ve lisansınız panelinizde olsun.</p>
       </div>
       <div class="cta-actions">
-        <button class="btn dark lg" data-auth="register">Hemen Kayıt Ol<svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn dark lg" data-auth="register"><span data-auth-label data-guest-text="Hemen Kayıt Ol">Hemen Kayıt Ol</span><svg class="ic"><use href="#i-arrow"/></svg></button>
         <a class="btn tg lg" data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>Telegram Kanalı</a>
       </div>
     </section>
@@ -1183,6 +1183,10 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <a class="dl" id="pTelegram" target="_blank" rel="noopener" aria-disabled="true">
             <span class="f-ic"><svg class="ic"><use href="#i-send"/></svg></span>
             <span><b>Destek</b><small>Telegram üzerinden yardım alın</small></span>
+          </a>
+          <a class="dl" id="pForum" href="https://miuitrforum.github.io/" target="_blank" rel="noopener">
+            <span class="f-ic"><svg class="ic"><use href="#i-send"/></svg></span>
+            <span><b>MIUITR Forum</b><small>Topluluk, rehberler ve duyurular</small></span>
           </a>
         </div>
       </article>
@@ -1459,6 +1463,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('navLogin').hidden = isPanel;
     $('navLogin').textContent = state.loggedIn ? 'Panelim' : 'Giriş Yap';
     $('navLogout').hidden = !state.loggedIn;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-guest]'), function (el) { el.hidden = state.loggedIn; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-auth-label]'), function (el) {
+      if (!el.dataset.guestText) el.dataset.guestText = el.textContent;
+      el.textContent = state.loggedIn ? 'Panelime Git' : el.dataset.guestText;
+    });
     // Giriş kartı: oturum açıkken form yerine "Panelime Git" görünür.
     $('paneLogged').hidden = !state.loggedIn;
     $('authTabs').hidden = state.loggedIn;
