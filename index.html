@@ -750,6 +750,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <button data-go="sss">Sorular</button>
     </nav>
     <div class="nav-actions">
+      <a class="btn ghost sm nav-forum" href="https://miuitrforum.github.io/" target="_blank" rel="noopener" title="MIUITR Forum">
+        <svg class="ic"><use href="#i-send"/></svg><span>Forum</span>
+      </a>
       <a class="btn ghost sm" id="navTelegram" target="_blank" rel="noopener" hidden>
         <svg class="ic"><use href="#i-send"/></svg><span>Destek</span>
       </a>
@@ -840,8 +843,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           </div>
           <p class="spot-note">ROM indirme bağlantıları, lisansınız ve güncelleme denetimi giriş yaptıktan sonra müşteri panelinizde.</p>
           <div class="spot-cta">
-            <button class="btn primary" data-auth="login">Hesabımdaki sürümü gör<svg class="ic"><use href="#i-arrow"/></svg></button>
-            <button class="btn ghost" data-auth="register">Kayıt ol</button>
+            <button class="btn primary" data-auth="login"><span data-auth-label>Hesabımdaki sürümü gör</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <button class="btn ghost" data-auth="register" data-guest>Kayıt ol</button>
           </div>
         </div>
 
