@@ -1577,8 +1577,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('pSerialMobile').hidden = HAS_USB;
 
     renderLite(p);
-    $('pPrimeTitle').textContent = p.active ? 'Prime ailesine hoş geldiniz' : 'FMKOS Prime İndirmeler';
-    $('pPrimeText').textContent = p.active
+    $('pPrimeTitle').textContent = isLicensed(p) ? 'Prime ailesine hoş geldiniz' : 'FMKOS Prime İndirmeler';
+    $('pPrimeText').textContent = isLicensed(p)
       ? 'Artık lisanslı bir FMKOS Prime kullanıcısısınız. Tüm FMK özellikleri, güncellemeler ve kurulum desteği hesabınıza tanımlı; dosyalarınız aşağıda.'
       : 'Lisansınız onaylandığında FMKOS Prime ROM ve kurulum aracı burada açılır.';
 
@@ -1592,16 +1592,20 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     pandora: { name: 'Xiaomi 17 Pro', url: 'https://drive.google.com/file/d/1JIgWYJ1qdcs8hKi9vkq4GtPwzqHT2V5J/view' },
     popsicle: { name: 'Xiaomi 17 Pro Max', url: 'https://drive.google.com/file/d/1TY7yfIZCjaidPq0lToDQaUeUdgtukQhv/view' }
   };
+  /** Lisanslı = hesap aktif ve lisans kodu tanımlı (sunucudaki isLicensed_ ile aynı kural). */
+  function isLicensed(p) { return !!(p && p.active && p.license); }
+
   function renderLite(p) {
     var rom = LITE[p.device];
-    $('pLite').hidden = !rom;
+    // Lite yalnızca lisansı olmayan üyeye; lisanslı müşteri Prime bölümünü kullanır.
+    $('pLite').hidden = !rom || isLicensed(p);
     if (!rom) return;
     $('pLiteRomSub').textContent = rom.name + ' · 7z';
     $('pLiteRom').href = rom.url;
     $('pLiteTool').href = LITE.tool;
     if (p.telegram) $('pLiteTelegram').href = p.telegram;
     // Lisanslı müşteri zaten Prime; ödeme bekleyen ise IBAN kutusuna götürülür.
-    $('pLiteUp').hidden = !!p.active;
+    $('pLiteUp').hidden = isLicensed(p);
     $('pLiteUp').onclick = function (e) {
       e.preventDefault();
       var target = !$('pPay').hidden ? $('pPay') : $('pSerialNeed').hidden ? $('panel') : $('pSerialNeed');
