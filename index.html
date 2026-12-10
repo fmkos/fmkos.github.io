@@ -403,6 +403,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .lite-compare{list-style:none;display:grid;gap:6px;margin-top:14px;padding:0;color:var(--dim);font-size:13px}
 .lite-compare li{display:flex;align-items:center;gap:8px}.lite-compare .ic{width:15px;height:15px;flex:none}
 @media (max-width:900px){.lite-grid{grid-template-columns:1fr}}
+.lite-box>summary{list-style:none;cursor:pointer}.lite-box>summary::-webkit-details-marker{display:none}.lite-box>summary span:after{content:" ▾"}.lite-box[open]>summary span:after{content:" ▴"}.lite-box:not([open])>summary{margin:0}
 .lite-sep{display:flex;align-items:center;gap:12px;margin:-4px 0 18px;color:#7ee2a8;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase}
 .lite-sep:before,.lite-sep:after{content:"";flex:1;height:1px;background:rgba(46,204,113,.35)}
 .lite-warn{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,146,43,.45);background:rgba(255,146,43,.07);color:var(--text)!important;font-size:13.5px;max-width:640px!important}
@@ -1247,7 +1248,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     </div>
 
     <section class="lite" id="pLite" hidden>
-      <div class="lite-sep"><span>Ücretsiz sürüm · Prime değildir</span></div>
+      <details class="lite-box"><summary class="lite-sep"><span>Prime almadan denemek isteyenler için: ücretsiz Lite sürümü (Prime değildir)</span></summary>
       <div class="lite-head">
         <div>
           <span class="lite-tag">Ücretsiz</span>
@@ -1279,6 +1280,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
         <li><svg class="ic"><use href="#i-check"/></svg>Lite: temel ROM, kendi kurulumunuz</li>
         <li><svg class="ic"><use href="#i-key"/></svg>Prime: tüm FMK özellikleri, güncellemeler, lisans ve uzaktan kurulum desteği</li>
       </ul>
+      </details>
     </section>
   </main>
 
