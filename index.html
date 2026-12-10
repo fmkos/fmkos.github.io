@@ -372,6 +372,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .dl:first-child .f-ic{color:var(--orange2);background:rgba(255,105,0,.13);border-color:rgba(255,146,43,.4)}
 .dl:hover{border-color:var(--orange2);background:rgba(255,105,0,.08);transform:translateY(-2px)}
 .dl[aria-disabled=true]{opacity:.45;pointer-events:none}
+.prime-head{margin-bottom:16px}.prime-head h3{margin:6px 0 4px}.prime-head p{color:var(--muted);font-size:14px}
+.prime-tag{display:inline-block;padding:3px 10px;border-radius:99px;font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--orange2);background:rgba(255,105,0,.12);border:1px solid rgba(255,146,43,.4)}
 .lite{margin-top:34px;padding:22px;border-radius:18px;border:1px dashed var(--line2);background:linear-gradient(180deg,rgba(16,24,40,.55),rgba(6,10,18,.55))}
 .lite-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .lite-head h3{font-size:17px;margin:6px 0 4px}.lite-head p{color:var(--muted);font-size:14px;max-width:520px}
@@ -1187,7 +1189,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       </article>
 
       <article class="card wide">
-        <h3>İndirmeler</h3>
+        <div class="prime-head">
+          <span class="prime-tag">Prime</span>
+          <h3>FMKOS Prime İndirmeler</h3>
+          <p>Lisanslı sürüm: tüm FMK özellikleri, güncellemeler ve uzaktan kurulum desteği.</p>
+        </div>
         <div class="downloads">
           <a class="dl" id="pRom" target="_blank" rel="noopener" aria-disabled="true">
             <span class="f-ic"><svg class="ic"><use href="#i-down"/></svg></span>
