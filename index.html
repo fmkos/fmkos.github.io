@@ -311,7 +311,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .upd-status.new b{color:#ffd9b3}
 .upd-status.warn{background:rgba(255,182,72,.1);border-color:rgba(255,182,72,.4);color:#ffd79a}
 .upd-status.busy{color:var(--silver)}
-@media (max-width:680px){.upd-row .btn{width:100%}}
+.upd-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:12px 12px 12px 18px}
+.upd-btn{display:inline-flex;align-items:center;gap:8px;flex:none;padding:9px 16px;border-radius:11px;font:700 13.5px var(--display);color:#c9f6e4;background:rgba(53,211,154,.14);border:1px solid rgba(53,211,154,.5);transition:.15s}
+.upd-btn .ic{width:17px;height:17px}
+.upd-btn:hover{background:rgba(53,211,154,.24);border-color:#35d39a;color:#fff}
+@media (max-width:680px){.upd-btn{width:100%;justify-content:center}}
 .footer{max-width:1160px;margin:80px auto 0;padding:28px 20px 40px;border-top:1px solid var(--line);
   display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:var(--dim);font-size:13.5px}
 
@@ -1191,9 +1195,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
       <article class="card wide upd" id="pUpdateCard" hidden>
         <h3>Güncelleme</h3>
-        <div class="upd-status ok" id="updStatus"></div>
-        <div class="upd-row">
-          <a class="btn tg" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>Güncellemeyi İndir</span></a>
+        <div class="upd-status ok upd-bar">
+          <span id="updStatus"></span>
+          <a class="upd-btn" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>Güncellemeyi İndir</span></a>
         </div>
         <p class="hint">Güncelleme paketi kurulum aracıyla "Hızlı güncelleme" olarak uygulanır; verileriniz korunur.</p>
       </article>
