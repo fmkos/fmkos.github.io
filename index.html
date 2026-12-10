@@ -1588,6 +1588,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('pSerialMobile').hidden = HAS_USB;
 
     renderLite(p);
+    scheduleRefresh(p);
     $('pPrimeTitle').textContent = isLicensed(p) ? 'Prime ailesine hoş geldiniz' : 'FMKOS Prime İndirmeler';
     $('pPrimeText').textContent = isLicensed(p)
       ? 'Artık lisanslı bir FMKOS Prime kullanıcısısınız. Tüm FMK özellikleri, güncellemeler ve kurulum desteği hesabınıza tanımlı; dosyalarınız aşağıda.'
@@ -1663,6 +1664,22 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Kopyalandı'); }, fallback);
     else fallback();
   }
+
+  /** Lisans henüz tanımlanmadıysa paneli arka planda tazeler; aktif olunca butonlar kendiliğinden açılır. */
+  var refreshTimer = null;
+  function scheduleRefresh(p) {
+    clearTimeout(refreshTimer);
+    if (isLicensed(p)) return;
+    refreshTimer = setTimeout(function () {
+      var token = store('get');
+      if (!token || !state.loggedIn) return;
+      call('apiPanel', [token]).then(function (np) { renderPanel(np); }).catch(function () { scheduleRefresh(p); });
+    }, p.active ? 15000 : 45000);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible' || !state.loggedIn || !store('get')) return;
+    call('apiPanel', [store('get')]).then(function (np) { renderPanel(np); }).catch(function () {});
+  });
 
   function loadPanel(token) {
     busy(true);
