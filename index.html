@@ -403,6 +403,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .lite-compare{list-style:none;display:grid;gap:6px;margin-top:14px;padding:0;color:var(--dim);font-size:13px}
 .lite-compare li{display:flex;align-items:center;gap:8px}.lite-compare .ic{width:15px;height:15px;flex:none}
 @media (max-width:900px){.lite-grid{grid-template-columns:1fr}}
+.lite-sep{display:flex;align-items:center;gap:12px;margin:-4px 0 18px;color:#7ee2a8;font:700 12px var(--display);letter-spacing:.08em;text-transform:uppercase}
+.lite-sep:before,.lite-sep:after{content:"";flex:1;height:1px;background:rgba(46,204,113,.35)}
+.lite-warn{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,146,43,.45);background:rgba(255,146,43,.07);color:var(--text)!important;font-size:13.5px;max-width:640px!important}
+.lite-warn .ic{width:16px;height:16px;flex:none;margin-top:2px;color:var(--orange2)}
+.lite-chip{display:inline-block;font:700 10.5px var(--display);font-style:normal;letter-spacing:.08em;color:#7ee2a8;border:1px solid rgba(46,204,113,.45);border-radius:99px;padding:1px 8px;margin-bottom:4px}
 .checklist{padding-left:22px;display:grid;gap:9px;color:var(--muted)}
 .checklist b{color:var(--text)}
 .checklist li::marker{color:var(--orange2);font-weight:700}
@@ -1242,22 +1247,24 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     </div>
 
     <section class="lite" id="pLite" hidden>
+      <div class="lite-sep"><span>Ücretsiz sürüm · Prime değildir</span></div>
       <div class="lite-head">
         <div>
           <span class="lite-tag">Ücretsiz</span>
           <h3>FmkOS Lite</h3>
           <p>Saf HyperOS tabanı ve FMKOS markalaması. Kayıtlı üyelerimize lisanssız ve ücretsiz.</p>
+          <p class="lite-warn"><svg class="ic"><use href="#i-key"/></svg>Bu bölümdeki dosyalar <b>FMKOS Prime değildir</b>. FMK özellikleri, güncellemeler ve kurulum desteği içermez. Prime ROM yalnızca lisansınız onaylandığında yukarıdaki Prime bölümünde açılır.</p>
         </div>
         <a class="lite-up" id="pLiteUp" href="#pPay">Prime özellikleri için lisans alın<svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="lite-grid">
         <a class="lite-dl" id="pLiteRom" target="_blank" rel="noopener">
           <span class="f-ic"><svg class="ic"><use href="#i-down"/></svg></span>
-          <span><b>FmkOS Lite ROM</b><small id="pLiteRomSub"></small></span>
+          <span><i class="lite-chip">LITE · ÜCRETSİZ</i><b>FmkOS Lite ROM</b><small id="pLiteRomSub"></small></span>
         </a>
         <a class="lite-dl" id="pLiteTool" target="_blank" rel="noopener">
           <span class="f-ic"><svg class="ic"><use href="#i-wand"/></svg></span>
-          <span><b>FmkOS Lite Kurulum Aracı</b><small>Windows · zip</small></span>
+          <span><i class="lite-chip">LITE · ÜCRETSİZ</i><b>FmkOS Lite Kurulum Aracı</b><small>Windows · zip</small></span>
         </a>
           <a class="dl brand lite-brand tg-brand" id="pLiteTelegram" target="_blank" rel="noopener">
             <span class="b-ic"><svg class="brand-ic" viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="120" fill="#2AABEE"/><path fill="#fff" d="M54.3 118.8c35-15.2 58.3-25.3 70-30.2 33.3-13.9 40.3-16.3 44.8-16.4 1 0 3.2.2 4.7 1.4 1.2 1 1.5 2.3 1.7 3.3.2 1 .4 3.1.2 4.7-1.8 19-9.6 65.1-13.6 86.3-1.7 9-5 12-8.2 12.3-7 .6-12.3-4.6-19-9-10.6-6.9-16.5-11.2-26.8-18-11.9-7.8-4.2-12.1 2.6-19.1 1.8-1.8 32.5-29.8 33.1-32.3.1-.3.1-1.5-.6-2.1-.7-.6-1.7-.4-2.5-.2-1.1.2-17.8 11.3-50.3 33.3-4.8 3.3-9.1 4.9-13 4.8-4.3-.1-12.5-2.4-18.7-4.4-7.5-2.4-13.5-3.7-13-7.9.3-2.2 3.3-4.4 9.1-6.7z"/></svg></span>
