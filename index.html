@@ -1658,7 +1658,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       window.scrollTo(0, 0);
     }).catch(function (err) {
       state.loggedIn = false;
-      store('del');
+      // Oturum yalnızca sunucu "süresi doldu" dediğinde silinir; geçici ağ/sunucu hatasında korunur.
+      if (/Oturumunuz sona erdi/.test(err.message)) store('del');
       $('landing').hidden = false;
       showView('landing');
       showPane('formEmail');
