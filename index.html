@@ -1233,7 +1233,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <h3>FmkOS Lite</h3>
           <p>Saf HyperOS tabanı ve FMKOS markalaması. Kayıtlı üyelerimize lisanssız ve ücretsiz.</p>
         </div>
-        <a class="lite-up" href="#panel" data-go="top">Prime özellikleri için lisans alın<svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="lite-up" id="pLiteUp" href="#pPay">Prime özellikleri için lisans alın<svg class="ic"><use href="#i-arrow"/></svg></a>
       </div>
       <div class="lite-grid">
         <a class="lite-dl" id="pLiteRom" target="_blank" rel="noopener">
@@ -1572,6 +1572,13 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('pLiteRomSub').textContent = rom.name + ' · 7z';
     $('pLiteRom').href = rom.url;
     $('pLiteTool').href = LITE.tool;
+    // Lisanslı müşteri zaten Prime; ödeme bekleyen ise IBAN kutusuna götürülür.
+    $('pLiteUp').hidden = !!p.active;
+    $('pLiteUp').onclick = function (e) {
+      e.preventDefault();
+      var target = !$('pPay').hidden ? $('pPay') : $('pSerialNeed').hidden ? $('panel') : $('pSerialNeed');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   }
 
   /** IBAN'ı 4'lü gruplar hâlinde gösterir (kopyalarken boşluksuz verilir). */
