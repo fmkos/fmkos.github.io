@@ -624,6 +624,12 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .d-ultra{grid-column:1/-1;background:radial-gradient(520px 340px at 100% 30%,rgba(255,146,43,.28),transparent 68%),
   radial-gradient(420px 300px at 70% 100%,rgba(30,155,255,.18),transparent 70%),var(--card)}
 .d-ultra .device-text{max-width:520px}
+.d-u15{position:relative;overflow:hidden}
+.u15-badge{position:absolute;right:48px;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.u15-badge b{display:block;font:800 120px/1 var(--display);background:linear-gradient(135deg,#ff922b,#ff6900 45%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+.u15-badge span{display:block;font:800 22px var(--display);letter-spacing:.4em;color:var(--text)}
+.u15-badge small{display:block;margin-top:6px;color:var(--dim);font-size:12px;letter-spacing:.08em}
+@media (max-width:700px){.u15-badge{position:static;transform:none;margin-top:18px;text-align:left}.u15-badge b{font-size:64px}}
 .d-ultra .phone.mini{font-size:5px}
 .price-tag{display:inline-block;margin:-10px 0 18px;padding:5px 12px;border-radius:99px;font:800 14px var(--display);
   background:rgba(255,105,0,.12);border:1px solid rgba(255,146,43,.45);color:var(--orange2);white-space:nowrap}
@@ -806,8 +812,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <div class="hero-copy">
         <span class="chip"><i class="dot"></i><span data-version>OS3.0.570.0.FMK</span> · Global</span>
         <h1>Xiaomi 17 Pro'nuz <em>tam Türkçe</em> konuşsun.</h1>
-        <p class="lead">FMKOS; Xiaomi 17 Pro, 17 Pro Max ve yeni <b>17 Ultra</b>'ya özel hazırlanmış, arka ekran ve Süper Ada
-          özellikleriyle gelen premium Global ROM'dur. ROM, lisans ve kurulum aracı tek panelde.</p>
+        <p class="lead">FMKOS; Xiaomi 17 Pro, 17 Pro Max, 17 Ultra ve yeni <b>15 Ultra</b>'ya özel hazırlanmış, Süper Ada ve
+          FMK özellikleriyle gelen premium Global ROM'dur. ROM, lisans ve kurulum aracı tek panelde.</p>
         <div class="hero-cta">
           <button class="btn primary lg" data-auth="register" data-guest><svg class="ic"><use href="#i-bolt"/></svg>Hemen Kayıt Ol</button>
           <button class="btn ghost lg" data-auth="login"><span data-auth-label>Giriş Yap</span><svg class="ic"><use href="#i-arrow"/></svg></button>
@@ -978,7 +984,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <div class="device-pick" role="radiogroup" aria-label="Cihazınız">
             <label><input type="radio" name="regDevice" value="pandora"><span><b>17 Pro</b><small>pandora</small></span></label>
             <label><input type="radio" name="regDevice" value="popsicle"><span><b>17 Pro Max</b><small>popsicle</small></span></label>
-            <label class="pick-wide"><input type="radio" name="regDevice" value="nezha"><span><b>17 Ultra <i class="new-badge">YENİ</i></b><small>nezha</small></span></label>
+            <label><input type="radio" name="regDevice" value="nezha"><span><b>17 Ultra</b><small>nezha</small></span></label>
+            <label><input type="radio" name="regDevice" value="xuanyuan"><span><b>15 Ultra <i class="new-badge">YENİ</i></b><small>xuanyuan</small></span></label>
           </div>
           <div id="serialDesktop">
             <label for="regSerial">Telefon seri no <small>(zorunlu — lisansınız bu seriye bağlanır)</small></label>
@@ -1053,7 +1060,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
     <section class="section" id="cihazlar">
       <p class="eyebrow">Cihazlar</p>
-      <h2 class="title">Üç cihaz, <em>üç özel ROM</em>.</h2>
+      <h2 class="title">Dört cihaz, <em>dört özel ROM</em>.</h2>
       <div class="devices">
         <article class="device d-pro">
           <div class="device-text"><span class="tag">PANDORA</span><h3>Xiaomi 17 Pro</h3>
@@ -1070,11 +1077,18 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
           <img class="dev-shot mini" src="https://fmkos.github.io/img/promax.webp" alt="Xiaomi 17 Pro Max, FMKOS" loading="lazy" decoding="async">
         </article>
         <article class="device d-ultra">
-          <div class="device-text"><span class="tag">NEZHA · YENİ</span><h3>Xiaomi 17 Ultra</h3>
+          <div class="device-text"><span class="tag">NEZHA</span><h3>Xiaomi 17 Ultra</h3>
             <p>Android 17 tabanlı HyperOS 4 Global FMKOS derlemesi, %100 Türkçe ve cihazınıza bağlı lisans.</p>
             <span class="ver" data-version="nezha">OS4.0.57.0.FMK</span>
             <button class="btn primary sm" data-auth="register" data-device="nezha">Bu cihazla kayıt ol</button></div>
           <img class="dev-shot mini" src="https://fmkos.github.io/img/ultra_black.webp" alt="Xiaomi 17 Ultra, FMKOS" loading="lazy" decoding="async">
+        </article>
+        <article class="device d-ultra d-u15">
+          <div class="device-text"><span class="tag">XUANYUAN · YENİ</span><h3>Xiaomi 15 Ultra</h3>
+            <p>Android 17 tabanlı HyperOS 4 Global FMKOS derlemesi, %100 Türkçe, çift SIM aktif (DSDA) ve cihazınıza bağlı lisans.</p>
+            <span class="ver" data-version="xuanyuan">OS4.0.55.0.FMK</span>
+            <button class="btn primary sm" data-auth="register" data-device="xuanyuan">Bu cihazla kayıt ol</button></div>
+          <div class="u15-badge" aria-hidden="true"><b>15</b><span>ULTRA</span><small>HyperOS 4 · Android 17</small></div>
         </article>
       </div>
     </section>
@@ -1115,7 +1129,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       <p class="eyebrow">Merak edilenler</p>
       <h2 class="title">Sık sorulan sorular</h2>
       <div class="faq">
-        <details><summary>Hangi cihazlar destekleniyor?</summary><p>Xiaomi 17 Pro (pandora), Xiaomi 17 Pro Max (popsicle) ve Xiaomi 17 Ultra (nezha). Her cihazın ROM dosyası ayrıdır; panel size kendi cihazınızın dosyasını gösterir.</p></details>
+        <details><summary>Hangi cihazlar destekleniyor?</summary><p>Xiaomi 17 Pro (pandora), Xiaomi 17 Pro Max (popsicle), Xiaomi 17 Ultra (nezha) ve Xiaomi 15 Ultra (xuanyuan). Her cihazın ROM dosyası ayrıdır; panel size kendi cihazınızın dosyasını gösterir.</p></details>
         <details><summary>Nasıl giriş yapacağım, şifrem yok?</summary><p>Şifre kullanmıyoruz. Kayıtlı e-posta adresinizi yazarsınız, 10 dakika geçerli 6 haneli kod e-postanıza gelir.</p></details>
         <details><summary>ROM dosyamı nereden indireceğim?</summary><p>Kaydınız onaylandıktan sonra giriş yaptığınızda panelinizde cihazınızın ROM'u ve kurulum aracı görünür. Dosyalar yalnızca kayıt olduğunuz Google hesabıyla açılır; indirirken o hesapla oturum açmış olun. ROM yaklaşık 8 GB'tır.</p></details>
         <details><summary>Kurulumu kim yapıyor?</summary><p>Kurulumu biz yapıyoruz. Dosyaları indirdikten sonra Telegram'dan saat alırsınız; belirlenen saatte bilgisayarınıza uzaktan bağlanır, cihazınıza özel lisansı tanımlar ve kurulumu baştan sona tamamlarız. Sizden yalnızca bilgisayarın açık, telefonun USB ile bağlı olması beklenir.</p></details>
@@ -1351,8 +1365,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
     var pub = { version: 'OS3.0.570.0.FMK', telegram: DEFAULT_TELEGRAM, announcement: '',
-      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK' },
-      price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35) } };
+      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.55.0.FMK' },
+      price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
     var answers = {
       apiPublic: function () { return { ok: true, data: pub }; },
       apiRequestCode: function () { return { ok: true, data: { ttl: 600 } }; },
