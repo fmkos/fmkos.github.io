@@ -988,7 +988,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <label><input type="radio" name="regDevice" value="xuanyuan"><span><b>15 Ultra <i class="new-badge">YENİ</i></b><small>xuanyuan</small></span></label>
           </div>
           <div id="serialDesktop">
-            <label for="regSerial">Telefon seri no <small>(zorunlu — lisansınız bu seriye bağlanır)</small></label>
+            <label for="regSerial">Telefon seri no <small>(isteğe bağlı — şimdi okutamazsanız panelden sonra eklersiniz)</small></label>
             <div class="serial-row">
               <input id="regSerial" maxlength="24" autocomplete="off" readonly placeholder="Otomatik dolar">
               <button class="btn primary" type="button" id="readSerial" data-serial-btn="regSerial"><svg class="ic"><use href="#i-usb"/></svg><span>Seri No Oku</span></button>
@@ -1528,16 +1528,16 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       email: $('regEmail').value.trim().toLowerCase(),
       device: device ? device.value : '',
       serial: IS_MOBILE ? '' : $('regSerial').value.replace(/\s+/g, ''),
-      serialLater: IS_MOBILE,
+      // Seri boşsa kayıt engellenmez; müşteri panelde sonradan ekler.
+      serialLater: IS_MOBILE || !$('regSerial').value.trim(),
       contact: $('regContact').value.trim(),
       website: $('regWebsite').value
     };
     if (form.name.length < 3) { showMsg('Lütfen adınızı ve soyadınızı girin.'); $('regName').focus(); return; }
     if (!validEmail(form.email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('regEmail').focus(); return; }
     if (!form.device) { showMsg('Lütfen cihazınızı seçin.'); return; }
-    if (!IS_MOBILE && !SERIAL_RE.test(form.serial)) {
-      showMsg(form.serial ? 'Seri numarası geçersiz; yalnızca harf ve rakam olmalı.'
-        : 'Telefon seri numarası gerekli. Telefonu bağlayıp "Seri No Oku"ya basın.');
+    if (!IS_MOBILE && form.serial && !SERIAL_RE.test(form.serial)) {
+      showMsg('Seri numarası geçersiz; yalnızca harf ve rakam olmalı.');
       $('readSerial').focus();
       return;
     }
