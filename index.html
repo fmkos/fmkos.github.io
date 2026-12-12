@@ -1619,7 +1619,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     popsicle: { name: 'Xiaomi 17 Pro Max', url: 'https://drive.google.com/file/d/1TY7yfIZCjaidPq0lToDQaUeUdgtukQhv/view' }
   };
   /** Lisanslı = hesap aktif ve lisans kodu tanımlı (sunucudaki isLicensed_ ile aynı kural). */
-  function isLicensed(p) { return !!(p && p.active && p.license); }
+  function isLicensed(p) { return !!(p && p.active); }
 
   function renderLite(p) {
     var rom = LITE[p.device];
@@ -1950,7 +1950,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   /** Lisans sahibi kendi cihazının güncel sürümünü ve paketini otomatik görür; bağlantı/denetim yok. */
   function renderUpdate(p) {
     var card = $('pUpdateCard');
-    var licensed = !!p.license;
+    var licensed = !!p.active;
     card.hidden = !licensed;
     if (!licensed) return;
     var latest = p.latestVersion || p.version || '';
