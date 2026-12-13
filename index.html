@@ -753,6 +753,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;transform:none}
 }
+.dl-kind{display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;background:rgba(255,105,0,.12);color:#ff6900;font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.dl-full{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:2px 7px;border-radius:6px;background:#ff6900;color:#fff;vertical-align:middle}
+.upd-lead{margin:-4px 0 10px}
 </style>
 
 </head>
@@ -1216,25 +1219,18 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
         <p class="hint">Lisansınızı kurulum sırasında biz tanımlarız. Kod yalnızca sizin cihazınızda geçerlidir.</p>
       </article>
 
-      <article class="card wide upd" id="pUpdateCard" hidden>
-        <h3>Güncelleme</h3>
-        <div class="upd-status ok upd-bar">
-          <span id="updStatus"></span>
-          <a class="upd-btn" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>Güncellemeyi İndir</span></a>
-        </div>
-        <p class="hint">Güncelleme paketi kurulum aracıyla "Hızlı güncelleme" olarak uygulanır; verileriniz korunur.</p>
-      </article>
 
       <article class="card wide">
         <div class="prime-head">
           <span class="prime-tag">★ PRIME</span>
+          <span class="dl-kind">İlk kurulum · Tam ROM indirme bağlantıları</span>
           <h3 id="pPrimeTitle">FMKOS Prime İndirmeler</h3>
           <p id="pPrimeText">Lisansınız onaylandığında FMKOS Prime ROM ve kurulum aracı burada açılır.</p>
         </div>
         <div class="downloads">
           <a class="dl prime" id="pRom" target="_blank" rel="noopener" aria-disabled="true">
             <span class="f-ic"><svg class="ic"><use href="#i-down"/></svg></span>
-            <span><b>FMKOS PRIME ROM</b><small id="pRomSub"></small></span>
+            <span><b>FMKOS PRIME ROM <em class="dl-full">Tam kurulum</em></b><small id="pRomSub"></small></span>
           </a>
           <a class="dl prime" id="pTool" target="_blank" rel="noopener" aria-disabled="true">
             <span class="f-ic"><svg class="ic"><use href="#i-wand"/></svg></span>
@@ -1249,6 +1245,16 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
             <span><b>MIUI Forum</b><small>Topluluk, rehberler ve duyurular</small></span>
           </a>
         </div>
+      </article>
+
+      <article class="card wide upd" id="pUpdateCard" hidden>
+        <h3>Güncelleme paketi</h3>
+        <p class="hint upd-lead">FMKOS kurulu telefonlar içindir; ilk kurulumda <b>bu dosyayı değil</b>, yukarıdaki tam ROM'u kullanın.</p>
+        <div class="upd-status ok upd-bar">
+          <span id="updStatus"></span>
+          <a class="upd-btn" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>Güncellemeyi İndir</span></a>
+        </div>
+        <p class="hint">Güncelleme paketi kurulum aracıyla "Hızlı güncelleme" olarak uygulanır; verileriniz korunur.</p>
       </article>
 
       <article class="card wide">
