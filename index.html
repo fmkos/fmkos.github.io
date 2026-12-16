@@ -1967,7 +1967,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 
   /** Lisans sahibi kendi cihazının güncel sürümünü ve paketini otomatik görür; bağlantı/denetim yok. */
   /* ---------- Güncelleme denetimi: telefondaki sürüm ADB ile okunur, sitedeki son sürümle kıyaslanır ---------- */
-  var ADB_BUNDLE = 'adb.js';
+  var ADB_BUNDLE = 'adb.js?v=2'; // dosya değişince artır: tarayıcı eskisini saklamasın
   /* Tek bağlantıda okunanlar: R numaralı satır | sürüm | OS hattı | model | parmak izi | R56'yı tanıtan dosya */
   var VERSION_QUERY = 'ro.fmkos.surum; echo "|"; getprop ro.mi.os.version.incremental; echo "|"; getprop ro.mi.os.version.name; ' +
     'echo "|"; getprop ro.product.device; echo "|"; getprop ro.product.build.fingerprint; ' +
@@ -2109,7 +2109,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       .catch(function (err) {
         var text = (err && err.message) || '';
         if (/already in use|in used by another/i.test(text)) {
-          updShow('Telefonu şu an başka bir program kullanıyor.<br>• FMKOS Kurulum Aracı açıksa denetimi oradan yapın: <b>Güncelleme denetle</b> düğmesine basın, panel sonucu kendiliğinden gösterir.<br>• Açık değilse Görev Yöneticisi &gt; Ayrıntılar bölümünde <b>adb.exe</b>yi sonlandırın, kabloyu çıkarıp takın ve tekrar deneyin.', 'warn');
+          updShow('Telefonu şu an başka bir program kullanıyor.<br>• FMKOS Kurulum Aracı açıksa denetimi oradan yapın: <b>Güncelleme denetle</b> düğmesine basın, panel sonucu kendiliğinden gösterir.<br>• Panel başka bir sekmede ya da tarayıcıda açıksa kapatın.<br>• Bunlar yoksa Görev Yöneticisi &gt; Ayrıntılar bölümünde <b>adb.exe</b>yi sonlandırın, kabloyu çıkarıp takın ve tekrar deneyin.', 'warn');
+        } else if (text === 'izin-bekliyor') {
+          updShow('Telefonda izin verilmedi. Telefonun ekranını açın, tekrar <b>Güncelleştirmeleri Denetle</b>ye basın ve çıkan pencerede <b>İzin ver</b>e dokunun.', 'warn');
         } else if ((err && err.name) === 'NotFoundError' || text === 'secilmedi') {
           updShow('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın, sonra tekrar deneyin.', 'warn');
         } else {
