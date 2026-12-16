@@ -756,6 +756,10 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .dl-kind{display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;background:rgba(255,105,0,.12);color:#ff6900;font-size:12.5px;font-weight:700;letter-spacing:.2px}
 .dl-full{font-style:normal;font-size:11px;font-weight:700;margin-left:6px;padding:2px 7px;border-radius:6px;background:#ff6900;color:#fff;vertical-align:middle}
 .upd-lead{margin:-4px 0 10px}
+.upd-steps{margin:4px 0 6px;padding-left:20px;color:var(--silver);font-size:14px;line-height:1.7}
+.upd-actions{display:inline-flex;gap:10px;flex-wrap:wrap}
+.upd-btn.upd-check{background:linear-gradient(135deg,#ff8a2b,#ff6900);box-shadow:0 6px 18px -6px rgba(255,105,0,.7);cursor:pointer}
+.upd-btn.upd-check:disabled{opacity:.6;cursor:wait}
 </style>
 
 </head>
@@ -1248,11 +1252,19 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       </article>
 
       <article class="card wide upd" id="pUpdateCard" hidden>
-        <h3>Güncelleme paketi</h3>
+        <h3>Güncelleme denetimi</h3>
         <p class="hint upd-lead">FMKOS kurulu telefonlar içindir; ilk kurulumda <b>bu dosyayı değil</b>, yukarıdaki tam ROM'u kullanın.</p>
-        <div class="upd-status ok upd-bar">
+        <ol class="upd-steps">
+          <li>Telefonda <b>Geliştirici seçenekleri</b>ni açın ve <b>USB hata ayıklama</b>yı etkinleştirin.</li>
+          <li>Telefonu orijinal kabloyla bilgisayara bağlayın (Chrome veya Edge).</li>
+          <li><b>Güncelleştirmeleri Denetle</b>'ye basın; telefonda çıkan izin penceresinde <b>İzin ver</b>e dokunun.</li>
+        </ol>
+        <div class="upd-status upd-bar" id="updBox">
           <span id="updStatus"></span>
-          <a class="upd-btn" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>Güncellemeyi İndir</span></a>
+          <span class="upd-actions">
+            <button class="upd-btn upd-check" id="btnCheckUpdate" type="button"><svg class="ic"><use href="#i-refresh"/></svg><span>Güncelleştirmeleri Denetle</span></button>
+            <a class="upd-btn" id="btnUpdateDownload" target="_blank" rel="noopener" hidden><svg class="ic"><use href="#i-down"/></svg><span>İndirmek için tıklayın</span></a>
+          </span>
         </div>
         <p class="hint">Güncelleme paketi kurulum aracıyla "Hızlı güncelleme" olarak uygulanır; verileriniz korunur.</p>
       </article>
@@ -1954,22 +1966,86 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   }
 
   /** Lisans sahibi kendi cihazının güncel sürümünü ve paketini otomatik görür; bağlantı/denetim yok. */
+  /* ---------- Güncelleme denetimi: telefondaki sürüm ADB ile okunur, sitedeki son sürümle kıyaslanır ---------- */
+  var ADB_BUNDLE = 'adb.js';
+  var VERSION_PROP_DEFAULT = 'ro.mi.os.version.incremental';
+
+  /** Sürümün sonundaki derleme numarası: "OS3.0.570.0.FMK R56" -> 56. Yoksa null. */
+  function buildNo(v) {
+    var m = String(v || '').match(/r\s*(\d+)\s*$/i);
+    return m ? Number(m[1]) : null;
+  }
+
+  /** Telefondaki sürüm sitedekinden eski mi? R numarası varsa ona, yoksa birebir eşitliğe bakar. */
+  function isOutdated(phone, latest) {
+    var a = buildNo(phone), b = buildNo(latest);
+    if (a !== null && b !== null) return a < b;
+    return String(phone).trim().toUpperCase() !== String(latest).trim().toUpperCase();
+  }
+
+  function updShow(msg, kind) {
+    $('updBox').className = 'upd-status upd-bar' + (kind ? ' ' + kind : '');
+    $('updStatus').innerHTML = msg;
+  }
+
   function renderUpdate(p) {
     var card = $('pUpdateCard');
-    var licensed = !!p.active;
-    card.hidden = !licensed;
-    if (!licensed) return;
-    var latest = p.latestVersion || p.version || '';
-    var dl = $('btnUpdateDownload');
-    var head = (p.deviceName ? updEsc(p.deviceName) + ' · ' : '') + 'Güncel sürüm: <b>' + updEsc(latest || '—') + '</b>';
-    if (p.updateUrl) {
-      dl.href = p.updateUrl;
-      dl.hidden = false;
-      $('updStatus').innerHTML = head;
-    } else {
-      dl.hidden = true;
-      $('updStatus').innerHTML = head + '<br>Bu sürüm için yayımlanmış bir güncelleme paketi henüz yok.';
+    card.hidden = !p.active;
+    if (!p.active) return;
+    state.update = {
+      latest: p.latestVersion || p.version || '',
+      url: p.updateUrl || '',
+      prop: p.versionProp || VERSION_PROP_DEFAULT,
+      device: p.deviceName || ''
+    };
+    $('btnUpdateDownload').hidden = true;
+    $('btnCheckUpdate').hidden = false;
+    bindUpdate();
+    updShow((state.update.device ? updEsc(state.update.device) + ' · ' : '') + 'Yayımlanan son sürüm: <b>' +
+      updEsc(state.update.latest || '—') + '</b><br>Telefonunuzu bağlayıp denetleyin.', '');
+  }
+
+  function handleVersion(ver) {
+    var u = state.update || {};
+    var phone = 'Telefonunuzdaki sürüm: <b>' + updEsc(ver || 'okunamadı') + '</b>';
+    if (!ver) return updShow(phone + '<br>Sürüm okunamadı. Telefonda FMKOS kurulu olduğundan emin olun ya da destek ile iletişime geçin.', 'warn');
+    if (!u.latest || !isOutdated(ver, u.latest)) {
+      return updShow(phone + '<br><b>Sisteminiz güncel.</b> Yeni bir sürüm yok.', 'ok');
     }
+    var msg = phone + '<br>Yeni bir sürüm var: <b>' + updEsc(u.latest) + '</b>';
+    if (!u.url) return updShow(msg + '<br>İndirme bağlantısı henüz hazır değil; lütfen destek ile iletişime geçin.', 'new');
+    var a = $('btnUpdateDownload');
+    a.href = u.url;
+    a.hidden = false;
+    updShow(msg + ' — indirmek için tıklayın.', 'new');
+  }
+
+  function bindUpdate() { var b = $('btnCheckUpdate'); if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkUpdate); } }
+
+  function checkUpdate() {
+    var btn = $('btnCheckUpdate');
+    var u = state.update || {};
+    $('btnUpdateDownload').hidden = true;
+    if (!HAS_USB) {
+      return updShow('Bu cihaz veya tarayıcı telefona bağlanamıyor. Denetimi <b>bilgisayarda Chrome ya da Edge</b> ile yapın.', 'warn');
+    }
+    btn.disabled = true;
+    updShow('Telefon bağlanıyor… Açılan listeden telefonunuzu seçip <b>Bağlan</b>a basın. Telefonda ' +
+      '<b>"USB hata ayıklamaya izin verilsin mi?"</b> çıkarsa <b>İzin ver</b>e dokunun.', 'busy');
+    import(new URL(ADB_BUNDLE, location.href).href)
+      .then(function (lib) { return lib.readProp(u.prop || VERSION_PROP_DEFAULT); })
+      .then(function (r) { handleVersion(r && r.value); })
+      .catch(function (err) {
+        var text = (err && err.message) || '';
+        if (/already in use|in used by another/i.test(text)) {
+          updShow('Telefon başka bir program tarafından kullanılıyor (genelde FMKOS Kurulum Aracı ya da arka planda çalışan <b>adb</b>). Bunları kapatıp kabloyu çıkarıp takın, sonra tekrar deneyin.', 'warn');
+        } else if ((err && err.name) === 'NotFoundError' || text === 'secilmedi') {
+          updShow('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın, sonra tekrar deneyin.', 'warn');
+        } else {
+          updShow('Telefon okunamadı. Telefondaki izin penceresini onaylayın; açık bir adb ya da kurulum aracı varsa kapatın (Windows\'ta Google USB sürücüsü gerekebilir) ve tekrar deneyin.', 'warn');
+        }
+      })
+      .then(function () { btn.disabled = false; });
   }
 
   /** Bölümler kaydırıldıkça yumuşakça belirir. Gözlemci yoksa içerik doğrudan görünür kalır. */
