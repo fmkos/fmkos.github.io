@@ -1968,14 +1968,20 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
   /** Lisans sahibi kendi cihazının güncel sürümünü ve paketini otomatik görür; bağlantı/denetim yok. */
   /* ---------- Güncelleme denetimi: telefondaki sürüm ADB ile okunur, sitedeki son sürümle kıyaslanır ---------- */
   var ADB_BUNDLE = 'adb.js';
-  /* Tek bağlantıda üç değer okunur: FMKOS sürüm satırı (R numaralı), eski sürüm satırı ve OS hattı. */
-  var VERSION_QUERY = 'ro.fmkos.surum; echo "|"; getprop ro.mi.os.version.incremental; echo "|"; getprop ro.mi.os.version.name';
+  /* Tek bağlantıda okunanlar: R numaralı satır | sürüm | OS hattı | model | parmak izi | R56'yı tanıtan dosya */
+  var VERSION_QUERY = 'ro.fmkos.surum; echo "|"; getprop ro.mi.os.version.incremental; echo "|"; getprop ro.mi.os.version.name; ' +
+    'echo "|"; getprop ro.product.device; echo "|"; getprop ro.product.build.fingerprint; ' +
+    'echo "|"; md5sum /system_ext/app/ModemTestBox/ModemTestBox.apk 2>/dev/null';
+  var R56_FILE = '2a5b9a22d8005cfd5a5f5c210e91e962';
+  var UPD_DEVICES = { pandora: 'Xiaomi 17 Pro', popsicle: 'Xiaomi 17 Pro Max', nezha: 'Xiaomi 17 Ultra', xuanyuan: 'Xiaomi 15 Ultra', hongkong: 'Xiaomi 18 Pro', madrid: 'Xiaomi 18 Pro Max' };
 
-  /** Sürümün sonundaki derleme numarası: "OS3.0.570.0.FMK-R56" / "... R56" -> 56. Yoksa null. */
+  /** Sürümün sonundaki derleme numarası: "OS3.0.570.0.FMK-R56" / "... R56" -> 56. Yoksa 0. */
   function buildNo(v) {
     var m = String(v || '').match(/r\s*(\d+)\s*$/i);
-    return m ? Number(m[1]) : null;
+    return m ? Number(m[1]) : 0;
   }
+  function baseVer(v) { return String(v || '').replace(/[\s-]*r\s*\d+\s*$/i, '').trim().toUpperCase(); }
+  function verName(v, no) { return updEsc(v) + (no ? ' R' + no : ''); }
 
   /** "OS4.0.57.0.FMK" -> "OS4". */
   function osLine(v) {
@@ -1983,21 +1989,50 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     return m ? 'OS' + m[1] : '';
   }
 
-  /** Telefon sitedekinden eski mi? İkisinde de R numarası varsa ona bakılır; telefonda R yoksa (eski paket) eski sayılır. */
-  function isOutdated(phone, latest) {
-    var a = buildNo(phone), b = buildNo(latest);
-    if (a !== null && b !== null) return a < b;
-    if (a === null && b !== null) return true;
-    return String(phone).trim().toUpperCase() !== String(latest).trim().toUpperCase();
+  /** Telefondan okunan ham metin -> { ver, no, line, dev }. Eski paketlerde R satırı yoktur; dosyadan/parmak izinden tanınır. */
+  function parsePhone(raw) {
+    var x = String(raw || '').split('|').map(function (t) { return t.trim(); });
+    var ver = x[1] || String(x[0] || '').replace(/-R\d+$/, ''), line = osLine(x[2] || ver), no = buildNo(x[0]);
+    if (!no && line === 'OS4') no = Number((String(x[4] || '').match(/\.FMK[GP](\d+):/) || [])[1] || 0);
+    if (!no && line === 'OS3' && String(x[5] || '').indexOf(R56_FILE) === 0) no = 56;
+    return { ver: ver, no: no, line: line, dev: x[3] || '' };
   }
 
-  /** Telefonun OS hattına uyan son sürümü ve bağlantıyı seçer; farklı hattın paketini asla önermez. */
-  function pickLine(u, line) {
-    var opts = [{ v: u.latest, url: u.url }, { v: u.latestOs4, url: u.urlOs4 }];
-    for (var i = 0; i < opts.length; i++) {
-      if (opts[i].v && osLine(opts[i].v) === line) return opts[i];
-    }
-    return null;
+  /** Telefonun OS hattındaki son sürüm ve bağlantı; farklı hattın paketi asla önerilmez. list = surumler.json */
+  function pickTarget(u, ph, list) {
+    var own = osLine(u.latest) === ph.line, dual = list[u.code + '-OS3'] && list[u.code + '-OS4'];
+    var sheet = own ? u.latest : (ph.line === 'OS4' ? u.latestOs4 : '');
+    var url = own ? u.url : (ph.line === 'OS4' ? u.urlOs4 : '');
+    var l = list[u.code + '-' + ph.line];
+    if (!sheet && !l) return null;
+    var useList = l && (!sheet || l.no >= buildNo(sheet));
+    var t = { ver: useList ? l.surum : baseVer(sheet), no: useList ? l.no : buildNo(sheet), url: url, full: false };
+    // yalnız tam paketi olan telefon: tek OS hattı varsa ROM bağlantısı doğru pakettir
+    if (!url && l && !l.guncelleme && !dual && u.romUrl) { t.url = u.romUrl; t.full = true; }
+    return t;
+  }
+
+  function isOutdated(ph, t) {
+    if (t.no) return ph.no < t.no;
+    return !ph.no && baseVer(ph.ver) !== baseVer(t.ver);
+  }
+
+  /** Kurulum aracı paneli "#surum=OS3.0.570.0.FMK&no=45&cihaz=popsicle" ile açar; telefon yeniden okunmaz. */
+  var TOOL_KEY = 'fmk_arac_surum';
+  function readToolVersion() {
+    try {
+      var m = location.hash.match(/^#surum=(OS\d+(?:\.\d+)+\.FMK)&no=(\d{1,6})&cihaz=([a-z]{3,20})$/);
+      if (m) {
+        sessionStorage.setItem(TOOL_KEY, JSON.stringify({ ver: m[1], no: Number(m[2]), line: osLine(m[1]), dev: m[3] }));
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+      return JSON.parse(sessionStorage.getItem(TOOL_KEY) || 'null');
+    } catch (e) { return null; }
+  }
+  readToolVersion();
+
+  function loadVersionList() {
+    return fetch('surumler.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
   }
 
   function updShow(msg, kind) {
@@ -2010,6 +2045,8 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     card.hidden = !p.active;
     if (!p.active) return;
     state.update = {
+      code: p.device || '',
+      romUrl: p.romUrl || '',
       latest: p.latestVersion || p.version || '',
       url: p.updateUrl || '',
       latestOs4: p.latestVersionOs4 || '',
@@ -2020,32 +2057,46 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     $('btnCheckUpdate').hidden = false;
     bindUpdate();
     updShow((state.update.device ? updEsc(state.update.device) + ' · ' : '') + 'Telefonunuzu bağlayıp denetleyin; yüklü sürümünüz okunup size uygun güncelleme gösterilir.', '');
+    var tool = readToolVersion();
+    if (tool) {
+      try { sessionStorage.removeItem(TOOL_KEY); } catch (e) { /* depolama kapalı */ }
+      handleVersion(tool).then(function () { card.scrollIntoView({ block: 'center' }); });
+    } else if (state.phone) {
+      handleVersion(state.phone); // panel arka planda yenilenince sonuç kaybolmasın
+    }
   }
 
-  function handleVersion(raw) {
-    var parts = String(raw || '').split('|').map(function (x) { return x.trim(); });
-    var fmk = parts[0] || '', inc = parts[1] || '', line = osLine(parts[2] || inc);
-    var ver = fmk || inc;
-    var phone = 'Telefonunuzdaki sürüm: <b>' + updEsc(ver || 'okunamadı') + '</b>';
-    if (!ver) return updShow(phone + '<br>Sürüm okunamadı. Telefonda FMKOS kurulu olduğundan emin olun ya da destek ile iletişime geçin.', 'warn');
-    var target = pickLine(state.update || {}, line);
-    if (!target) return updShow(phone + '<br>' + updEsc(line || 'Bu') + ' sürüm hattınız için henüz yayımlanmış bir güncelleme yok.', 'ok');
-    if (!isOutdated(ver, target.v)) return updShow(phone + '<br><b>Sisteminiz güncel.</b> Yeni bir sürüm yok.', 'ok');
-    var why = !fmk && buildNo(target.v) !== null ? ' (yüklü paketiniz R numarası taşımayan eski bir sürüm)' : '';
-    var msg = phone + why + '<br>Yeni bir sürüm var: <b>' + updEsc(target.v) + '</b>';
-    if (!target.url) return updShow(msg + '<br>İndirme bağlantısı henüz hazır değil; lütfen destek ile iletişime geçin.', 'new');
+  function handleVersion(ph) {
+    state.phone = ph;
+    return loadVersionList().then(function (list) { showVersion(ph, list || {}); });
+  }
+
+  function showVersion(ph, list) {
+    var u = state.update || {};
+    var phone = 'Telefonunuzdaki sürüm: <b>' + (ph.ver ? verName(ph.ver, ph.no) : 'okunamadı') + '</b>';
+    if (!ph.ver) return updShow(phone + '<br>Kabloyu çıkarıp takın ve tekrar deneyin; olmazsa destek ile iletişime geçin.', 'warn');
+    if (!/\.FMK$/i.test(ph.ver)) return updShow(phone + '<br>Bu telefonda FMKOS yüklü değil. Kurulum için tam ROM paketini kullanın.', 'warn');
+    if (/^OS3\.0\.55\./.test(ph.ver)) return updShow(phone + '<br>Telefonda FMKOS Lite yüklü. Güncelleme denetimi Prime sürümler içindir.', 'warn');
+    if (UPD_DEVICES[ph.dev] && u.code && ph.dev !== u.code) {
+      return updShow('Bağlı telefon <b>' + UPD_DEVICES[ph.dev] + '</b>, hesabınız ise <b>' + updEsc(u.device || u.code) + '</b> için kayıtlı. Yanlış paket inmemesi için güncelleme gösterilmedi.', 'warn');
+    }
+    var t = pickTarget(u, ph, list);
+    if (!t) return updShow(phone + '<br>' + updEsc(ph.line || 'Bu') + ' sürümünüz için henüz yayımlanmış bir güncelleme yok.', 'ok');
+    if (!isOutdated(ph, t)) return updShow(phone + '<br><b>Sisteminiz güncel.</b> Yeni bir sürüm yok.', 'ok');
+    var msg = phone + '<br>Yeni bir sürüm var: <b>' + verName(t.ver, t.no) + '</b>';
+    if (!t.url) return updShow(msg + '<br>İndirme bağlantısı henüz hazır değil; lütfen destek ile iletişime geçin.', 'new');
     var a = $('btnUpdateDownload');
-    a.href = target.url;
+    a.href = t.url;
     a.hidden = false;
-    updShow(msg + ' — indirmek için tıklayın.', 'new');
+    updShow(msg + (t.full ? ' (tam paket; kurulum aracında "Sistemi yeniden yükle" ile verileriniz korunur)' : '') + ' — indirmek için tıklayın.', 'new');
   }
 
   function bindUpdate() { var b = $('btnCheckUpdate'); if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkUpdate); } }
 
   function checkUpdate() {
     var btn = $('btnCheckUpdate');
-    var u = state.update || {};
     $('btnUpdateDownload').hidden = true;
+    state.phone = null;
     if (!HAS_USB) {
       return updShow('Bu cihaz veya tarayıcı telefona bağlanamıyor. Denetimi <b>bilgisayarda Chrome ya da Edge</b> ile yapın.', 'warn');
     }
@@ -2054,11 +2105,11 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
       '<b>"USB hata ayıklamaya izin verilsin mi?"</b> çıkarsa <b>İzin ver</b>e dokunun.', 'busy');
     import(new URL(ADB_BUNDLE, location.href).href)
       .then(function (lib) { return lib.readProp(VERSION_QUERY); })
-      .then(function (r) { handleVersion(r && r.value); })
+      .then(function (r) { return handleVersion(parsePhone(r && r.value)); })
       .catch(function (err) {
         var text = (err && err.message) || '';
         if (/already in use|in used by another/i.test(text)) {
-          updShow('Telefon başka bir program tarafından kullanılıyor (genelde FMKOS Kurulum Aracı ya da arka planda çalışan <b>adb</b>). Bunları kapatıp kabloyu çıkarıp takın, sonra tekrar deneyin.', 'warn');
+          updShow('Telefonu şu an başka bir program kullanıyor.<br>• FMKOS Kurulum Aracı açıksa denetimi oradan yapın: <b>Güncelleme denetle</b> düğmesine basın, panel sonucu kendiliğinden gösterir.<br>• Açık değilse Görev Yöneticisi &gt; Ayrıntılar bölümünde <b>adb.exe</b>yi sonlandırın, kabloyu çıkarıp takın ve tekrar deneyin.', 'warn');
         } else if ((err && err.name) === 'NotFoundError' || text === 'secilmedi') {
           updShow('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın, sonra tekrar deneyin.', 'warn');
         } else {
@@ -2422,6 +2473,14 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     // Kayıtlı oturum: panel gelene kadar giriş formunu gösterme (yalnızca yükleniyor göstergesi).
     $('landing').hidden = true;
     loadPanel(saved);
+  } else if (readToolVersion()) {
+    // Kurulum aracından gelen, oturumu kapalı müşteri: doğrudan giriş kutusu
+    showPane('formEmail');
+    setTimeout(function () {
+      $('formEmail').scrollIntoView({ block: 'center' });
+      $('loginEmail').focus({ preventScroll: true });
+      toast('Güncellemeyi indirmek için giriş yapın');
+    }, 400);
   }
 })();
 </script>
