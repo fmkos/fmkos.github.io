@@ -20,12 +20,12 @@
   <link rel="apple-touch-icon" href="img/logo180.png">
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="stil.css?v=ec5e72c5">
-  <script src="app.js?v=79c51c52" defer></script>
+  <link rel="stylesheet" href="stil.css?v=3a052b2d">
+  <script src="app.js?v=3a2df982" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg width="0" height="0" class="ikonlar" aria-hidden="true">
     <defs>
       <symbol id="i-lang" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2m3 0c-.6 4-3.2 7-7 8.5M6 9c1 2.3 3 4 5.5 5M13 21l4.5-10 4.5 10m-7.5-3.3h6"/></symbol>
       <symbol id="i-island" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4"/><circle cx="8" cy="12" r="1.5"/><path d="M12 12h5"/></symbol>
@@ -64,6 +64,7 @@
       <button type="button" data-go="ozellikler">Özellikler</button>
       <button type="button" data-go="kurulum">Nasıl çalışır?</button>
       <button type="button" data-go="sss">Sorular</button>
+      <a href="yenilikler.html">Yenilikler</a>
       <a href="https://miuitrforum.github.io/" target="_blank" rel="noopener">Forum</a>
     </nav>
     <div class="nav-actions">
@@ -79,7 +80,7 @@
     <span id="icerik" tabindex="-1"></span>
     <section class="hero" id="top">
       <div class="hero-copy">
-        <span class="chip"><i class="dot"></i>Son sürüm <b data-version>OS3.0.570.0.FMK</b></span>
+        <a class="chip" href="yenilikler.html"><i class="dot"></i>Son sürüm <b data-version>OS3.0.570.0.FMK</b><svg class="ic"><use href="#i-arrow"/></svg></a>
         <h1>Xiaomi'niz <em>tam Türkçe</em> konuşsun.</h1>
         <p class="lead">FMKOS, her cihaz için ayrı hazırlanan tam Türkçe Global ROM'dur. Siz dosyaları indirirsiniz, <b>kurulumu uzaktan bağlanıp biz yaparız.</b></p>
         <div class="hero-cta">
@@ -292,7 +293,8 @@
       <div class="pay-row"><span>Alıcı adı soyadı</span><b id="payHolder"></b><button class="btn ghost sm" type="button" data-copy="payHolder" aria-label="Alıcı adını kopyala">Kopyala</button></div>
       <div class="pay-row" id="payBankRow"><span>Banka</span><b id="payBank"></b></div>
       <p class="pay-note" id="payNote"></p>
-      <div class="pay-actions"><a class="btn tg" id="payTelegram" target="_blank" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>Dekontu Telegram'dan gönder</a></div>
+      <div class="pay-actions"><button class="btn primary" type="button" id="payReport"><svg class="ic"><use href="#i-check"/></svg><span id="payReportText">Ödemeyi yaptım</span></button><a class="btn ghost" id="payTelegram" target="_blank" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>Dekontu Telegram'dan gönder</a></div>
+      <p class="pay-durum" id="payReportMsg" role="status" hidden></p>
     </section>
 
     <div class="cards">
@@ -326,7 +328,7 @@
 
       <article class="card wide upd" id="pUpdateCard" hidden>
         <h2>Güncelleme denetimi</h2>
-        <p class="hint upd-lead">FMKOS kurulu telefonlar içindir. İlk kurulumda yukarıdaki ROM'u kullanın.</p>
+        <p class="hint upd-lead">FMKOS kurulu telefonlar içindir. İlk kurulumda yukarıdaki ROM'u kullanın. <a class="inline-link" href="yenilikler.html" target="_blank">Neler değişti?</a></p>
         <div class="upd-status upd-bar" id="updBox" aria-live="polite">
           <span id="updStatus"></span>
           <span class="upd-actions">
@@ -387,7 +389,7 @@
     <div class="f-ust">
       <div class="brand"><img class="logo" src="img/logo.webp" alt="" width="32" height="32"><img class="brand-title" src="img/baslik.webp" alt="FMKOS Prime" width="147" height="20"></div>
       <nav aria-label="Alt menü">
-        <button type="button" data-go="cihazlar">Cihazlar</button><button type="button" data-go="kurulum">Nasıl çalışır?</button><button type="button" data-go="sss">Sorular</button>
+        <button type="button" data-go="cihazlar">Cihazlar</button><button type="button" data-go="kurulum">Nasıl çalışır?</button><button type="button" data-go="sss">Sorular</button><a href="yenilikler.html">Yenilikler</a>
         <a data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener">Telegram</a><a href="https://miuitrforum.github.io/" target="_blank" rel="noopener">Forum</a>
       </nav>
     </div>

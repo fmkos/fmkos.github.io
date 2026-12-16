@@ -56,7 +56,7 @@
       },
       apiRegister: function () { return { ok: true, data: { status: 'Beklemede' } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
-      apiReportPayment: function () { return { ok: true, data: { sent: true } }; },
+      apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
       apiPanel: function () {
         if (!/[?&]demoPay=1/.test(location.search)) return { ok: true, data: {
           name: 'Demo Müşteri', email: state.email || 'demo@ornek.com', device: 'popsicle',
@@ -402,6 +402,47 @@
     $('payNote').textContent = pay.note || '';
     $('payTelegram').hidden = !p.telegram;
     setLink($('payTelegram'), p.telegram);
+    state.payCode = pay.code || '';
+    showPayReported();
+  }
+
+  /** "Ödemeyi yaptım": size bildirim gider. Aynı bildirim bir saat içinde tekrar gönderilmez. */
+  var PAY_KEY = 'fmkos_odeme_bildirimi';
+  var PAY_REPEAT_MS = 3600000;
+  function payReported() {
+    if (state.paySent && state.paySent.code === state.payCode && Date.now() - state.paySent.time < PAY_REPEAT_MS) return true;
+    try {
+      var r = JSON.parse(localStorage.getItem(PAY_KEY) || 'null');
+      return !!r && r.code === state.payCode && Date.now() - r.time < PAY_REPEAT_MS;
+    } catch (e) { return false; }
+  }
+  function showPayReported() {
+    var sent = payReported();
+    $('payReport').disabled = sent || !!state.paySending;
+    $('payReportText').textContent = sent ? 'Bildiriminiz iletildi' : 'Ödemeyi yaptım';
+    if (sent) payMessage('Teşekkürler. Ödemenizi kontrol edip onayladığımızda bu sayfa kendiliğinden güncellenir. Dekontu da gönderirseniz kontrol kolaylaşır.', true);
+    else if ($('payReportMsg').classList.contains('ok')) payMessage('');
+  }
+  function payMessage(text, isOk) {
+    $('payReportMsg').hidden = !text;
+    $('payReportMsg').textContent = text;
+    $('payReportMsg').className = 'pay-durum' + (isOk ? ' ok' : '');
+  }
+  function reportPayment() {
+    if (state.paySending || payReported()) return;
+    var code = state.payCode;
+    state.paySending = true;
+    $('payReport').disabled = true;
+    payMessage('');
+    busy(true);
+    call('apiReportPayment', [store('get')]).then(function () {
+      state.paySent = { code: code, time: Date.now() };
+      try { localStorage.setItem(PAY_KEY, JSON.stringify(state.paySent)); } catch (e) { /* depolama kapalı */ }
+    }).catch(function (err) { payMessage(err.message); }).then(function () {
+      state.paySending = false;
+      busy(false);
+      showPayReported();
+    });
   }
 
   function copyField(id) {
@@ -577,6 +618,7 @@
     $('navLogout').addEventListener('click', logout);
     $('announceClose').addEventListener('click', closeAnnouncement);
     $('pCopy').addEventListener('click', copyLicense);
+    $('payReport').addEventListener('click', reportPayment);
     bindOtp();
     bindSerialReader();
   }

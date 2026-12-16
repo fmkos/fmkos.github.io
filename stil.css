@@ -115,6 +115,7 @@ summary::-webkit-details-marker{display:none}
 
 /* ---- karşılama ---- */
 .hero{max-width:1160px;margin:0 auto;padding:60px 20px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.chip>.ic{color:var(--orange2)}a.chip:hover{border-color:var(--orange2)}
 .chip{display:inline-flex;align-items:center;gap:9px;padding:7px 15px;border:1px solid rgba(255,146,43,.4);border-radius:99px;font-size:13.5px;font-weight:600;color:var(--silver);background:rgba(255,105,0,.09)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(53,211,154,.18);flex:none}
 .dot.o{background:var(--orange);box-shadow:0 0 0 4px rgba(255,105,0,.2)}
@@ -349,6 +350,9 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .pay-row.hl+.pay-row{border-top:0}
 .mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
 .pay-note{color:var(--muted);font-size:14.5px;margin:12px 0 16px}
+.pay-actions{display:flex;flex-wrap:wrap;gap:12px}
+.pay-durum{margin-top:14px;padding:12px 15px;border-radius:12px;font-size:14.5px;font-weight:600;background:rgba(255,107,122,.1);border:1px solid rgba(255,107,122,.35);color:#ffb3bb}
+.pay-durum.ok{background:rgba(53,211,154,.1);border-color:rgba(53,211,154,.35);color:#9bebcd}
 .prime-card{border-color:rgba(255,146,43,.35)}
 .prime-tag{display:inline-block;margin-bottom:10px;padding:4px 11px;border-radius:99px;font:700 12px var(--display);color:var(--ink);background:var(--grad)}
 .prime-head{margin-bottom:18px}
@@ -392,6 +396,27 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .lite-ic>p b{color:var(--silver)}
 .lite-dl .f-ic{color:var(--ok);background:rgba(53,211,154,.1);border-color:rgba(53,211,154,.3)}
 .lite-up{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 0;color:var(--orange2);font-weight:700}
+
+.ikonlar{position:absolute;width:0;height:0;overflow:hidden}
+/* ---- yenilikler sayfası ---- */
+.nav-actions.sag{margin-left:auto}
+.yenilik{padding-top:64px}
+.yenilik .title{font-size:clamp(32px,4.4vw,50px)}
+.surumler{list-style:none;position:relative;display:grid;gap:16px;padding-left:34px}
+.surumler::before{content:'';position:absolute;left:8px;top:30px;bottom:30px;width:2px;background:linear-gradient(var(--orange),var(--amber) 30%,var(--line2) 60%)}
+.surum{position:relative;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--card2),var(--card))}
+.surum.son{border-color:rgba(255,146,43,.5)}
+.surum::before{content:'';position:absolute;left:-33px;top:29px;width:16px;height:16px;border-radius:50%;background:var(--card2);border:3px solid var(--orange2);box-shadow:0 0 0 5px var(--bg)}
+.surum.son::before{background:var(--orange2)}
+.s-bas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.s-bas h2{font-size:23px}
+.s-bas time{margin-left:auto;color:var(--muted);font-size:14px}
+.s-son{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;color:var(--ink);background:var(--grad)}
+.s-cihaz{margin:5px 0 12px;font-weight:700;font-size:14.5px;color:var(--orange2)}
+.s-cihaz span{margin-left:8px;color:var(--dim);font-weight:600}
+.surum ul{padding-left:19px;display:grid;gap:6px;color:var(--silver);font-size:15.5px}
+.surum li::marker{color:var(--orange2)}
+.y-alt{margin-top:30px;padding-left:34px}
 
 /* ---- bildirim / yükleniyor ---- */
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:max-content;max-width:calc(100vw - 32px);padding:13px 22px;border-radius:13px;font-weight:700;text-align:center;background:var(--card2);border:1px solid var(--orange2);box-shadow:0 14px 40px rgba(0,0,0,.6)}
@@ -522,7 +547,7 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
   .steps{grid-template-columns:1fr 1fr}.steps::before{display:none}.steps span{box-shadow:none}
   .cta{margin:80px 20px 0}
 }
-@media (max-width:900px){
+@media (max-width:1099px){
   .menu-btn{display:grid}
   .nav-actions{margin-left:auto}
   .nav-links{display:none}
@@ -535,6 +560,7 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
   .nav .logo{width:36px;height:36px}.nav .brand-title{height:18px}
   .nav .btn.sm{padding:0 13px}
   #navTelegram{display:none}
+  .yenilik{padding-top:40px}.surumler{padding-left:26px}.surumler::before{left:6px}.surum{padding:18px}.surum::before{left:-27px;width:14px;height:14px}.y-alt{padding-left:26px}.s-bas time{width:100%;margin:0}
   .announce{justify-content:flex-start;padding:9px 50px 9px 14px}.an-ic{font-size:13px;gap:10px}.an-kapat{right:4px}
   .hero{padding:28px 16px 40px}
   .lead{font-size:17px}
