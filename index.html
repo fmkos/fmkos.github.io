@@ -760,7 +760,9 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
 .upd-actions{display:inline-flex;gap:10px;flex-wrap:wrap}
 .upd-btn.upd-check{background:linear-gradient(135deg,#ff8a2b,#ff6900);box-shadow:0 6px 18px -6px rgba(255,105,0,.7);cursor:pointer}
 .upd-btn.upd-check:disabled{opacity:.6;cursor:wait}
-.prime-link{color:#ff8a2b;font-weight:700;text-decoration:none;font-size:14px}.prime-link:hover{text-decoration:underline}
+.hello-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.prime-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:700;color:#ff8a2b;border:1px solid rgba(255,138,43,.55);background:rgba(255,105,0,.08);text-decoration:none;white-space:nowrap;transition:.15s}
+.prime-chip:hover{background:rgba(255,105,0,.18)}
 </style>
 
 </head>
@@ -1165,7 +1167,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     <section class="panel-head">
       <div>
         <p class="eyebrow">Müşteri paneli</p>
-        <h1 id="pHello">Hoş geldiniz</h1>
+        <div class="hello-row"><h1 id="pHello">Hoş geldiniz</h1><a class="prime-chip" id="pPrimeTag" target="_blank" rel="noopener" title="Telegram grubunda FMKOS Prime Üye etiketinizi alın" hidden>★ Prime Üye etiketini al</a></div>
         <p class="muted" id="pEmail"></p>
       </div>
       <span class="status" id="pStatus"></span>
@@ -1215,7 +1217,6 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
         <div class="kv"><span>Kod adı</span><b id="pCodename"></b></div>
         <div class="kv"><span>Seri no</span><b id="pSerial"></b></div>
         <div class="kv"><span>ROM sürümü</span><b id="pVersion"></b></div>
-        <div class="kv" id="pPrimeRow" hidden><span>Telegram etiketi</span><a class="prime-link" id="pPrimeTag" target="_blank" rel="noopener">★ Prime Üye etiketini al</a></div>
       </article>
 
       <article class="card">
@@ -1616,7 +1617,7 @@ input:focus{outline:0;border-color:var(--orange2);box-shadow:0 0 0 4px rgba(255,
     setLink($('pRom'), p.romUrl);
     setLink($('pTool'), p.toolUrl);
     setLink($('pTelegram'), p.telegram);
-    $('pPrimeRow').hidden = !p.primeLink;
+    $('pPrimeTag').hidden = !p.primeLink;
     if (p.primeLink) $('pPrimeTag').href = p.primeLink;
     renderPayment(p);
     $('pSerialNeed').hidden = !p.needSerial;
