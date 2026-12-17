@@ -734,7 +734,7 @@
 
   /** Lisans sahibi kendi cihazının güncel sürümünü ve paketini otomatik görür; bağlantı/denetim yok. */
   /* ---------- Güncelleme denetimi: telefondaki sürüm ADB ile okunur, sitedeki son sürümle kıyaslanır ---------- */
-  var ADB_BUNDLE = 'adb.js?v=2'; // dosya değişince artır: tarayıcı eskisini saklamasın
+  var ADB_BUNDLE = 'adb.js?v=3'; // dosya değişince artır: tarayıcı eskisini saklamasın
   /* Tek bağlantıda okunanlar: R numaralı satır | sürüm | OS hattı | model | parmak izi | R56'yı tanıtan dosya */
   var VERSION_QUERY = 'ro.fmkos.surum; echo "|"; getprop ro.mi.os.version.incremental; echo "|"; getprop ro.mi.os.version.name; ' +
     'echo "|"; getprop ro.product.device; echo "|"; getprop ro.product.build.fingerprint; ' +
@@ -865,6 +865,42 @@
 
   function bindUpdate() { var b = $('btnCheckUpdate'); if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkUpdate); } }
 
+  /* Telefonu kurulum aracı tutuyorsa sürüm araçtan sorulur (yalnız bu bilgisayar; seri numarası gelmez). */
+  var TOOL_URL = 'http://127.0.0.1:47615/surum';
+  var TOOL_RETRY_MS = 2000;
+
+  function askTool(stopped) {
+    return fetch(TOOL_URL, { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return null; }) // araç kapalı ya da eski sürüm
+      .then(function (d) {
+        if (d && d.ok && /^OS\d+(\.\d+)+\.[A-Z]+$/.test(d.surum) && /^[a-z]{3,20}$/.test(d.cihaz)) {
+          return { ver: d.surum, no: Number(d.no) || 0, line: osLine(d.surum), dev: d.cihaz };
+        }
+        if (stopped()) return null;
+        return new Promise(function (ok) { setTimeout(ok, TOOL_RETRY_MS); }).then(function () { return stopped() ? null : askTool(stopped); });
+      });
+  }
+
+  /** Telefonu USB'den okur; telefon meşgulse beklerken araca da sorar. Hangisi önce yanıt verirse o kullanılır. */
+  function readPhone() {
+    return new Promise(function (resolve, reject) {
+      var done = false, asked = false;
+      var stopped = function () { return done; };
+      var finish = function (fn) { return function (v) { if (!done) { done = true; fn(v); } }; };
+      var waiting = function () {
+        if (asked || done) return;
+        asked = true;
+        updShow('Telefon hazırlanıyor, kabloyu çıkarmayın… İlk kez takılan telefonda bu yarım dakika sürebilir. Tarayıcı <b>yerel ağ</b> izni isterse <b>İzin ver</b>e basın.', 'busy');
+        askTool(stopped).then(function (ph) { if (ph) finish(resolve)(ph); });
+      };
+      import(new URL(ADB_BUNDLE, location.href).href)
+        .then(function (lib) { return lib.readProp(VERSION_QUERY, { bekliyor: waiting, dur: stopped }); })
+        .then(function (r) { finish(resolve)(parsePhone(r && r.value)); })
+        .catch(finish(reject));
+    });
+  }
+
   function checkUpdate() {
     var btn = $('btnCheckUpdate');
     $('btnUpdateDownload').hidden = true;
@@ -875,13 +911,12 @@
     btn.disabled = true;
     updShow('Telefon bağlanıyor… Açılan listeden telefonunuzu seçip <b>Bağlan</b>a basın. Telefonda ' +
       '<b>"USB hata ayıklamaya izin verilsin mi?"</b> çıkarsa <b>İzin ver</b>e dokunun.', 'busy');
-    import(new URL(ADB_BUNDLE, location.href).href)
-      .then(function (lib) { return lib.readProp(VERSION_QUERY); })
-      .then(function (r) { return handleVersion(parsePhone(r && r.value)); })
+    readPhone()
+      .then(handleVersion)
       .catch(function (err) {
         var text = (err && err.message) || '';
-        if (/already in use|in used by another/i.test(text)) {
-          updShow('Telefonu şu an başka bir program kullanıyor.<br>• FMKOS Kurulum Aracı açıksa denetimi oradan yapın: <b>Güncelleme denetle</b> düğmesine basın, panel sonucu kendiliğinden gösterir.<br>• Panel başka bir sekmede ya da tarayıcıda açıksa kapatın.<br>• Bunlar yoksa Görev Yöneticisi &gt; Ayrıntılar bölümünde <b>adb.exe</b>yi sonlandırın, kabloyu çıkarıp takın ve tekrar deneyin.', 'warn');
+        if (text === 'mesgul') {
+          updShow('Telefona bağlanılamadı. Sırayla deneyin:<br>• Kabloyu çıkarıp takın, 10 saniye bekleyin ve yeniden <b>Denetle</b>ye basın.<br>• FMKOS Kurulum Aracı açıksa araçtaki <b>Güncelleme denetle</b> düğmesine basın; sonuç orada çıkar. Açık değilse telefonla ilgili diğer programları ve panelin açık olduğu diğer sekmeleri kapatın.<br>• Yine olmazsa FMKOS Kurulum Aracını açın, <b>Sürücüleri kur</b> düğmesine basıp denetimi araçtan yapın.', 'warn');
         } else if (text === 'izin-bekliyor') {
           updShow('Telefonda izin verilmedi. Telefonun ekranını açın, tekrar <b>Güncelleştirmeleri Denetle</b>ye basın ve çıkan pencerede <b>İzin ver</b>e dokunun.', 'warn');
         } else if ((err && err.name) === 'NotFoundError' || text === 'secilmedi') {
