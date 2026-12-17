@@ -767,6 +767,10 @@
 
   /** Telefonun OS hattındaki son sürüm ve bağlantı; farklı hattın paketi asla önerilmez. list = surumler.json */
   function pickTarget(u, ph, list) {
+    // Sunucu paketi bağlantıdan tanıdıysa tek doğru kaynak odur; tanıyamadıysa (eksik) eski yönteme dönülür.
+    var auto = u.paketler && u.paketler.hat && u.paketler.hat[ph.line];
+    if (auto) return { ver: auto.surum, no: auto.no, url: auto.url, full: !!auto.tamPaket };
+    if (u.paketler && !u.paketler.eksik) return null;
     var own = osLine(u.latest) === ph.line, dual = list[u.code + '-OS3'] && list[u.code + '-OS4'];
     var sheet = own ? u.latest : (ph.line === 'OS4' ? u.latestOs4 : '');
     var url = own ? u.url : (ph.line === 'OS4' ? u.urlOs4 : '');
@@ -814,6 +818,7 @@
     state.update = {
       code: p.device || '',
       romUrl: p.romUrl || '',
+      paketler: p.paketler || null,
       latest: p.latestVersion || p.version || '',
       url: p.updateUrl || '',
       latestOs4: p.latestVersionOs4 || '',
