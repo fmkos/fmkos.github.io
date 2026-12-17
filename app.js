@@ -45,7 +45,7 @@
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
     var pub = { version: 'OS3.0.570.0.FMK', telegram: DEFAULT_TELEGRAM, announcement: '',
-      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.55.0.FMK' },
+      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK' },
       price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
     var answers = {
       apiPublic: function () { return { ok: true, data: pub }; },
@@ -311,6 +311,9 @@
     $('pCopy').dataset.code = p.license || '';
     $('pRomSub').textContent = (p.deviceName || '') + ' · ' + p.version;
     setLink($('pRom'), p.romUrl);
+    $('pRomOs4').hidden = !p.romUrlOs4; // yalnız OS4 ROM'u da yayımlanan telefonlarda (17 Pro / Pro Max)
+    $('pRomOs4Sub').textContent = (p.deviceName || '') + ' · ' + (p.versionOs4 || 'OS4');
+    setLink($('pRomOs4'), p.romUrlOs4);
     setLink($('pTool'), p.toolUrl);
     setLink($('pTelegram'), p.telegram);
     $('pPrimeTag').hidden = !p.primeLink;
