@@ -56,6 +56,7 @@
       },
       apiRegister: function () { return { ok: true, data: { status: 'Beklemede' } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
+      apiSelectPackage: function () { state.demoPaket = args[1]; return answers.apiPanel(); },
       apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
       apiPanel: function () {
         if (!/[?&]demoPay=1/.test(location.search)) return { ok: true, data: {
@@ -74,8 +75,9 @@
           romUrl: payDemo ? '' : 'https://example.com/rom', toolUrl: payDemo ? '' : 'https://example.com/arac',
           latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
           telegram: pub.telegram, announcement: '',
-          payment: /[?&]demoPay=1/.test(location.search) ? { iban: 'TR000000000000000000000000',
-            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', amountTry: '1.526 ₺', amountUsd: '30 $', rateNote: '1 $ = 50,84 ₺ (TCMB kuru)', description: 'FMKOS FMK-AB12CD',
+          payment: /[?&]demoPay=1/.test(location.search) ? { secili: state.demoPaket || '', paketler: /[?&]demoOs4=1/.test(location.search) ?
+            [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK', fiyat: '30 $ · 1.526 ₺' }, { kod: 'OS4', surum: 'OS4.0.57.0.FMK', fiyat: '35 $ · 1.780 ₺' }] : null, iban: 'TR000000000000000000000000',
+            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', amountTry: state.demoPaket === 'OS4' ? '1.780 ₺' : '1.526 ₺', amountUsd: state.demoPaket === 'OS4' ? '35 $' : '30 $', rateNote: '1 $ = 50,84 ₺ (TCMB kuru)', description: 'FMKOS FMK-AB12CD',
             code: 'FMK-AB12CD', note: 'Ödemenizi yaptıktan sonra dekontu Telegram üzerinden iletin.' } : null } };
       }
     };
@@ -390,8 +392,12 @@
     // Ödeme kutusu görünürken genel "onay bekliyor" uyarısı tekrar olmasın.
     $('pPending').hidden = true;
     $('payRom').textContent = p.deviceName || '';
-    $('payRomVer').textContent = p.version || '';
-    $('payAmountWrap').hidden = !pay.amount;
+    var sec = pay.paketler || null;
+    var chosen = sec && sec.filter(function (o) { return o.kod === pay.secili; })[0];
+    renderPackages(sec, pay.secili);
+    $('payDetay').hidden = !!sec && !chosen; // paket seçilmeden IBAN gösterilmez: yanlış tutar ödenmesin
+    $('payRomVer').textContent = (chosen ? chosen.surum : p.version) || '';
+    $('payAmountWrap').hidden = !pay.amount || (!!sec && !chosen);
     // Büyük TL tutar; altında dolar fiyatı ve kullanılan güncel kur.
     $('payAmount').textContent = pay.amountTry || pay.amount || '';
     $('payRate').textContent = [pay.amountUsd, pay.rateNote].filter(Boolean).join(' · ');
@@ -407,6 +413,26 @@
     setLink($('payTelegram'), p.telegram);
     state.payCode = pay.code || '';
     showPayReported();
+  }
+
+  /** OS3 ve OS4'ü ayrı satılan telefonlarda paket seçimi; fiyatlar sunucudan gelir. */
+  function renderPackages(list, chosen) {
+    $('payPaket').hidden = !list;
+    $('paySecimMsg').hidden = true;
+    $('paySecenek').innerHTML = (list || []).map(function (o) {
+      return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === chosen) + '"><b>' +
+        escHtml(o.kod) + '</b><small>' + escHtml(o.surum) + '</small><small>' + escHtml(o.fiyat) + '</small></button>';
+    }).join('');
+    Array.prototype.forEach.call($('paySecenek').children, function (b) {
+      b.addEventListener('click', function () { choosePackage(b.dataset.paket); });
+    });
+  }
+  function choosePackage(code) {
+    busy(true);
+    call('apiSelectPackage', [store('get'), code]).then(renderPanel).catch(function (err) {
+      $('paySecimMsg').textContent = err.message;
+      $('paySecimMsg').hidden = false;
+    }).then(function () { busy(false); });
   }
 
   /** "Ödemeyi yaptım": size bildirim gider. Aynı bildirim bir saat içinde tekrar gönderilmez. */
@@ -822,6 +848,7 @@
       code: p.device || '',
       romUrl: p.romUrl || '',
       paketler: p.paketler || null,
+      hatlar: p.hatlar || null,
       latest: p.latestVersion || p.version || '',
       url: p.updateUrl || '',
       latestOs4: p.latestVersionOs4 || '',
@@ -854,6 +881,9 @@
     if (/^OS3\.0\.55\./.test(ph.ver)) return updShow(phone + '<br>Telefonda FMKOS Lite yüklü. Güncelleme denetimi Prime sürümler içindir.', 'warn');
     if (UPD_DEVICES[ph.dev] && u.code && ph.dev !== u.code) {
       return updShow('Bağlı telefon <b>' + UPD_DEVICES[ph.dev] + '</b>, hesabınız ise <b>' + updEsc(u.device || u.code) + '</b> için kayıtlı. Yanlış paket inmemesi için güncelleme gösterilmedi.', 'warn');
+    }
+    if (u.hatlar && ph.line && u.hatlar.indexOf(ph.line) < 0) {
+      return updShow(phone + '<br>Satın aldığınız paket <b>' + updEsc(u.hatlar.join(' + ')) + '</b>. ' + updEsc(ph.line) + ' için destek ile iletişime geçin.', 'warn');
     }
     var t = pickTarget(u, ph, list);
     if (!t) return updShow(phone + '<br>' + updEsc(ph.line || 'Bu') + ' sürümünüz için henüz yayımlanmış bir güncelleme yok.', 'ok');

@@ -20,8 +20,8 @@
   <link rel="apple-touch-icon" href="img/logo180.png">
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="stil.css?v=3a052b2d">
-  <script src="app.js?v=f3a959e3" defer></script>
+  <link rel="stylesheet" href="stil.css?v=3ae304ab">
+  <script src="app.js?v=5fb31ca6" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -287,6 +287,12 @@
         <div class="pay-item"><small>ROM</small><b id="payRom"></b><span id="payRomVer"></span></div>
         <div class="pay-item amount" id="payAmountWrap"><small>Ödenecek tutar</small><b id="payAmount"></b><span id="payRate"></span></div>
       </div>
+      <div class="pay-paket" id="payPaket" hidden>
+        <b>Hangi sürümü satın alıyorsunuz?</b>
+        <div class="pay-secenek" id="paySecenek" role="group" aria-label="Paket seçimi"></div>
+        <p class="pay-durum" id="paySecimMsg" role="status" hidden></p>
+      </div>
+      <div id="payDetay">
       <p class="pay-lead">Havale/EFT ile ödeyin ve <b>açıklama alanına size özel kodu yazın.</b> Ödemenizi bu kodla buluyoruz.</p>
       <div class="pay-row hl"><span>Açıklama</span><b id="payDesc" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payDesc" aria-label="Açıklamayı kopyala">Kopyala</button></div>
       <div class="pay-row"><span>IBAN</span><b id="payIban" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payIban" aria-label="IBAN kopyala">Kopyala</button></div>
@@ -295,6 +301,7 @@
       <p class="pay-note" id="payNote"></p>
       <div class="pay-actions"><button class="btn primary" type="button" id="payReport"><svg class="ic"><use href="#i-check"/></svg><span id="payReportText">Ödemeyi yaptım</span></button><a class="btn ghost" id="payTelegram" target="_blank" rel="noopener"><svg class="ic"><use href="#i-send"/></svg>Dekontu Telegram'dan gönder</a></div>
       <p class="pay-durum" id="payReportMsg" role="status" hidden></p>
+      </div>
     </section>
 
     <div class="cards">
