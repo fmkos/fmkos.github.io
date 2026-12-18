@@ -1,26 +1,26 @@
 {
  "popsicle-OS3": {
-  "surum": "OS3.0.570.0.FMK",
-  "no": 56,
-  "tam": 8024765698,
-  "guncelleme": 4174161250
+  "surum": "OS3.0.590.0.FMK",
+  "no": 59,
+  "tam": 8025506210,
+  "guncelleme": 4174605714
  },
  "pandora-OS3": {
-  "surum": "OS3.0.570.0.FMK",
-  "no": 56,
-  "tam": 8080269762,
-  "guncelleme": 4845782034
+  "surum": "OS3.0.590.0.FMK",
+  "no": 59,
+  "tam": 8081790834,
+  "guncelleme": 4847069170
  },
  "popsicle-OS4": {
   "surum": "OS4.0.57.0.FMK",
-  "no": 6,
-  "tam": 0,
-  "guncelleme": 8106162226
+  "no": 8,
+  "tam": 8365659842,
+  "guncelleme": 0
  },
  "pandora-OS4": {
   "surum": "OS4.0.57.0.FMK",
-  "no": 1,
-  "tam": 8386810546,
+  "no": 3,
+  "tam": 8363856994,
   "guncelleme": 0
  },
  "nezha-OS4": {
@@ -37,14 +37,14 @@
  },
  "hongkong-OS4": {
   "surum": "OS4.0.5.0.FMK",
-  "no": 0,
-  "tam": 11124851666,
+  "no": 3,
+  "tam": 11105321234,
   "guncelleme": 0
  },
  "madrid-OS4": {
   "surum": "OS4.0.5.0.FMK",
-  "no": 0,
-  "tam": 11238555922,
+  "no": 3,
+  "tam": 11219346914,
   "guncelleme": 0
  }
 }
