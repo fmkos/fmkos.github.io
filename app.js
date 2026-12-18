@@ -113,6 +113,26 @@
     el.className = 'msg' + (isOk ? ' ok' : '');
   }
 
+  // Yalnız sahibin test hesabına sunucu tumSurumler gönderir; diğer hesaplarda null -> kutu gizli kalır.
+  function renderTum(list) {
+    var box = $('pTum'), wrap = $('pTumListe');
+    wrap.textContent = '';
+    box.hidden = !(list && list.length);
+    if (box.hidden) return;
+    list.forEach(function (x) {
+      [[x.rom, 'Tam kurulum'], [x.guncelleme, 'Güncelleme']].forEach(function (k) {
+        if (!k[0]) return;
+        var a = document.createElement('a');
+        a.className = 'dl prime'; a.target = '_blank'; a.rel = 'noopener';
+        var t = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small'), e = document.createElement('em');
+        b.textContent = x.ad; s.textContent = x.surum || ''; e.className = 'dl-full'; e.textContent = k[1];
+        t.appendChild(b); t.appendChild(s); a.appendChild(t); a.appendChild(e);
+        setLink(a, k[0]);
+        wrap.appendChild(a);
+      });
+    });
+  }
+
   function setLink(el, url) {
     if (url) { el.href = url; el.setAttribute('aria-disabled', 'false'); }
     else { el.removeAttribute('href'); el.setAttribute('aria-disabled', 'true'); }
@@ -317,6 +337,7 @@
     $('pRomOs4Sub').textContent = (p.deviceName || '') + ' · ' + (p.versionOs4 || 'OS4');
     setLink($('pRomOs4'), p.romUrlOs4);
     setLink($('pTool'), p.toolUrl);
+    renderTum(p.tumSurumler);
     setLink($('pTelegram'), p.telegram);
     $('pPrimeTag').hidden = !p.primeLink;
     if (p.primeLink) $('pPrimeTag').href = p.primeLink;
