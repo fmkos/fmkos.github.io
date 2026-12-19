@@ -9,7 +9,10 @@
   var DEFAULT_TELEGRAM = 'https://t.me/xioami17promax';
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { email: '', resendTimer: null, toastTimer: null };
+  /** Kayıtta sürüm sorulan telefonlar; sunucu yanıtı gelene kadar bu liste görünür. */
+  var IKI_SURUM = [{ kod: 'OS3', surum: 'HyperOS 3' }, { kod: 'OS4', surum: 'HyperOS 4' }];
+  var SECENEK_ILK = { popsicle: IKI_SURUM, pandora: IKI_SURUM };
+  var state = { email: '', resendTimer: null, toastTimer: null, secenek: SECENEK_ILK, regPaket: '' };
 
   /* ---------- sunucu ---------- */
   var API_URL = 'https://script.google.com/macros/s/AKfycbyrPUryT7Eqfaoy2mWepxwlgvKQu3VgIyscYbmznQgAsmzFvq0yP3VbfWXexIkYBB5U/exec';
@@ -44,7 +47,7 @@
   /** Yerel önizleme için sahte sunucu (Google dışında açıldığında). Kod: 123456 */
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
-    var pub = { version: 'OS3.0.570.0.FMK', telegram: DEFAULT_TELEGRAM, announcement: '',
+    var pub = { version: 'OS3.0.570.0.FMK', secenek: { popsicle: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }], pandora: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
       versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK' },
       price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
     var answers = {
@@ -166,6 +169,7 @@
       var radio = document.querySelector('input[name=regDevice][value=' + device + ']');
       if (radio && !radio.disabled) radio.checked = true;
     }
+    renderRegPackages();
     closeMenu();
     $('authWrap').hidden = false;
     document.body.classList.add('kilit');
@@ -271,11 +275,13 @@
       // Seri boşsa kayıt engellenmez; müşteri panelde sonradan ekler.
       serialLater: IS_MOBILE || !$('regSerial').value.trim(),
       contact: $('regContact').value.trim(),
-      website: $('regWebsite').value
+      website: $('regWebsite').value,
+      paket: state.secenek[device ? device.value : ''] ? state.regPaket : ''
     };
     if (form.name.length < 3) { showMsg('Lütfen adınızı ve soyadınızı girin.'); $('regName').focus(); return; }
     if (!validEmail(form.email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('regEmail').focus(); return; }
     if (!form.device) { showMsg('Lütfen cihazınızı seçin.'); return; }
+    if (state.secenek[form.device] && !form.paket) { showMsg('Lütfen istediğiniz sürümü seçin: OS3 ya da OS4.'); $('regSurum').scrollIntoView({ block: 'center' }); return; }
     if (!IS_MOBILE && form.serial && !SERIAL_RE.test(form.serial)) {
       showMsg('Seri numarası geçersiz; yalnızca harf ve rakam olmalı.');
       $('readSerial').focus();
@@ -284,6 +290,8 @@
     busy(true);
     call('apiRegister', [form]).then(function () {
       $('formRegister').reset();
+      state.regPaket = '';
+      renderRegPackages();
       $('loginEmail').value = form.email;
       showPane('paneDone');
     }).catch(function (err) { showMsg(err.message); }).then(function () { busy(false); });
@@ -331,7 +339,7 @@
     $('pLicense').textContent = p.license || (p.active ? 'Lisans kodunuz hazırlanıyor' : '—');
     $('pCopy').disabled = !p.license;
     $('pCopy').dataset.code = p.license || '';
-    $('pRomSub').textContent = (p.deviceName || '') + ' · ' + p.version;
+    $('pRomSub').textContent = (p.deviceName || '') + ' · ' + p.version + (isLicensed(p) && !p.romUrl ? ' · bağlantınız hazırlanıyor' : '');
     setLink($('pRom'), p.romUrl);
     $('pRomOs4').hidden = !p.romUrlOs4; // yalnız OS4 ROM'u da yayımlanan telefonlarda (17 Pro / Pro Max)
     $('pRomOs4Sub').textContent = (p.deviceName || '') + ' · ' + (p.versionOs4 || 'OS4');
@@ -571,21 +579,15 @@
   }
 
   /* ---------- herkese açık bilgiler ---------- */
-  /** Yeni cihaz sunucuda tanımlanınca kartı ve kayıt seçeneği kendiliğinden açılır. */
-  function applyDevices(versions) {
-    Array.prototype.forEach.call(document.querySelectorAll('.device.yakinda'), function (card) {
-      var code = card.dataset.deviceCard;
-      if (!versions || !versions[code]) return;
-      card.classList.remove('yakinda');
-      card.querySelector('[data-version-own]').textContent = versions[code];
-      card.querySelector('.durum').textContent = 'Hazır';
-      card.querySelector('[data-auth]').hidden = false;
-      card.querySelector('[data-takip]').hidden = true;
-      var radio = document.querySelector('input[name=regDevice][value=' + code + ']');
-      radio.disabled = false;
-      var soon = radio.parentNode.querySelector('small');
-      if (soon) soon.hidden = true;
-    });
+  /** OS3 ve OS4'ü ayrı satılan telefon seçilince kayıt formunda sürüm sorulur. */
+  function renderRegPackages() {
+    var device = document.querySelector('input[name=regDevice]:checked');
+    var list = device && state.secenek[device.value];
+    $('regSurum').hidden = !list;
+    $('regSecenek').innerHTML = (list || []).map(function (o) {
+      return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === state.regPaket) + '"><b>' +
+        escHtml(o.kod) + '</b><small>' + escHtml(o.surum) + '</small></button>';
+    }).join('');
   }
 
   var ANNOUNCE_KEY = 'fmkos_duyuru_kapali';
@@ -602,10 +604,13 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-version]'), function (el) {
         // data-version="nezha" gibi cihaza özel sürüm; boşsa genel sürüm.
         var own = el.dataset.version && info.versions ? info.versions[el.dataset.version] : '';
-        el.textContent = own || info.version;
+        // İki sürümü de satılan telefonun kartında ikisi birden görünür.
+        var iki = el.dataset.version && info.secenek && info.secenek[el.dataset.version];
+        el.textContent = iki ? iki.map(function (o) { return o.kod; }).join(' ve ') + ' seçeneği' : own || info.version;
       });
     }
-    applyDevices(info.versions);
+    if (info.secenek) state.secenek = info.secenek;
+    renderRegPackages();
     var telegram = info.telegram || DEFAULT_TELEGRAM;
     Array.prototype.forEach.call(document.querySelectorAll('[data-telegram]'), function (el) {
       el.href = telegram;
@@ -617,6 +622,16 @@
   }
 
   /* ---------- olaylar ---------- */
+  function bindRegPackages() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=regDevice]'), function (r) { r.addEventListener('change', renderRegPackages); });
+    $('regSecenek').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-paket]');
+      if (!b) return;
+      state.regPaket = b.dataset.paket;
+      renderRegPackages();
+      $('regSecenek').querySelector('[aria-pressed=true]').focus();
+    });
+  }
   function bindOtp() {
     var otp = $('otp');
     otp.addEventListener('input', function (e) {
@@ -670,6 +685,7 @@
     $('pCopy').addEventListener('click', copyLicense);
     $('payReport').addEventListener('click', reportPayment);
     bindOtp();
+    bindRegPackages();
     bindSerialReader();
   }
 
