@@ -180,5 +180,54 @@
   "surum": "OS4.0.5.0.FMK",
   "no": 3,
   "tur": "tam"
+ },
+ {
+  "boyut": 8802662557,
+  "hat": "xuanyuan-OS4",
+  "surum": "OS4.0.57.0.FMK",
+  "no": 10,
+  "tur": "tam"
+ },
+ {
+  "boyut": 4118067382,
+  "hat": "xuanyuan-OS4",
+  "surum": "OS4.0.57.0.FMK",
+  "no": 10,
+  "tur": "guncelleme"
+ },
+ {
+  "boyut": 8404041442,
+  "hat": "popsicle-OS4",
+  "surum": "OS4.0.57.0.FMK",
+  "no": 9,
+  "tur": "tam"
+ },
+ {
+  "boyut": 8402068466,
+  "hat": "pandora-OS4",
+  "surum": "OS4.0.57.0.FMK",
+  "no": 4,
+  "tur": "tam"
+ },
+ {
+  "boyut": 9178192284,
+  "hat": "nezha-OS4",
+  "surum": "OS4.0.57.0.FMK",
+  "no": 10,
+  "tur": "tam"
+ },
+ {
+  "boyut": 11228976370,
+  "hat": "madrid-OS4",
+  "surum": "OS4.0.5.0.FMK",
+  "no": 4,
+  "tur": "tam"
+ },
+ {
+  "boyut": 11116090738,
+  "hat": "hongkong-OS4",
+  "surum": "OS4.0.5.0.FMK",
+  "no": 4,
+  "tur": "tam"
  }
 ]
