@@ -165,7 +165,7 @@ summary::-webkit-details-marker{display:none}
 .durum{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--ok)}
 .durum::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
 .device .btn{margin-top:auto}
-.yakinda .durum{color:var(--warn)}.yakinda .ver{color:var(--dim);font-family:var(--font)}
+.yakinda:not(.yeni-cikti) .durum{color:var(--warn)}.yakinda .ver{color:var(--dim);font-family:var(--font)}
 
 /* özellikler */
 .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
