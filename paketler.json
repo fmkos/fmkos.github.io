@@ -334,5 +334,19 @@
   "surum": "OS4.0.58.0.FMK",
   "no": 7,
   "tur": "tam"
+ },
+ {
+  "boyut": 8999176642,
+  "hat": "popsicle-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 13,
+  "tur": "tam"
+ },
+ {
+  "boyut": 8987684322,
+  "hat": "pandora-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 8,
+  "tur": "tam"
  }
 ]
