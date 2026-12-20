@@ -348,5 +348,19 @@
   "surum": "OS4.0.58.0.FMK",
   "no": 8,
   "tur": "tam"
+ },
+ {
+  "boyut": 11090664642,
+  "hat": "madrid-OS4",
+  "surum": "OS4.0.8.0.FMK",
+  "no": 9,
+  "tur": "tam"
+ },
+ {
+  "boyut": 10973418834,
+  "hat": "hongkong-OS4",
+  "surum": "OS4.0.8.0.FMK",
+  "no": 9,
+  "tur": "tam"
  }
 ]
