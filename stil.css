@@ -346,7 +346,8 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .pay-row.hl{border:1px dashed rgba(255,146,43,.5);border-radius:13px;padding:8px 10px 8px 14px;margin-bottom:6px;background:rgba(255,105,0,.06)}
 .pay-row.hl>span{width:116px}
 .pay-row.hl>b{color:var(--orange2)}
-.pay-row.hl+.pay-row{border-top:0}
+.pay-row.hl+.pay-uyari+.pay-row{border-top:0}
+.pay-uyari{margin:8px 0 6px;padding:11px 14px;border-radius:12px;font-size:14.5px;font-weight:600;line-height:1.5;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.38);color:var(--warn)}
 .mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
 .pay-note{color:var(--muted);font-size:14.5px;margin:12px 0 16px}
 .pay-actions{display:flex;flex-wrap:wrap;gap:12px}

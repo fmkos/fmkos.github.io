@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/logo180.png">
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="stil.css?v=1aa84b1c">
+  <link rel="stylesheet" href="stil.css?v=05b871a9">
   <script src="app.js?v=2befe9ac" defer></script>
 </head>
 <body>
@@ -201,7 +201,7 @@
       <div class="bas"><p class="eyebrow">Nasıl çalışır?</p><h2 class="title">Dört adımda <em>FMKOS</em></h2></div>
       <ol class="steps">
         <li><span>1</span><h3>Ücretsiz kayıt olun</h3><p>Adınız, Gmail adresiniz ve cihazınız yeterli.</p></li>
-        <li><span>2</span><h3>Ödemeyi yapın</h3><p>Tutarı panelinizde görün, size özel kodla Havale/EFT yapın.</p></li>
+        <li><span>2</span><h3>Ödemeyi yapın</h3><p>Tutarı panelinizde görün, oradaki açıklamayla Havale/EFT yapın.</p></li>
         <li><span>3</span><h3>Dosyaları indirin</h3><p>Onaydan sonra ROM ve kurulum aracı panelinizde açılır.</p></li>
         <li><span>4</span><h3>Kurulumu biz yapalım</h3><p>Telegram'dan saat alın, uzaktan bağlanıp tamamlayalım.</p></li>
       </ol>
@@ -292,8 +292,9 @@
         <p class="pay-durum" id="paySecimMsg" role="status" hidden></p>
       </div>
       <div id="payDetay">
-      <p class="pay-lead">Havale/EFT ile ödeyin ve <b>açıklama alanına size özel kodu yazın.</b> Ödemenizi bu kodla buluyoruz.</p>
+      <p class="pay-lead">Havale/EFT ile ödeyin ve <b>açıklama alanına aşağıdaki açıklamayı aynen yazın.</b></p>
       <div class="pay-row hl"><span>Açıklama</span><b id="payDesc" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payDesc" aria-label="Açıklamayı kopyala">Kopyala</button></div>
+      <p class="pay-uyari" role="note"><b>Dikkat:</b> Açıklama kısmına doğru açıklamayı yazmayanların ödemesi iade edilecektir.</p>
       <div class="pay-row"><span>IBAN</span><b id="payIban" class="mono"></b><button class="btn ghost sm" type="button" data-copy="payIban" aria-label="IBAN kopyala">Kopyala</button></div>
       <div class="pay-row"><span>Alıcı adı soyadı</span><b id="payHolder"></b><button class="btn ghost sm" type="button" data-copy="payHolder" aria-label="Alıcı adını kopyala">Kopyala</button></div>
       <div class="pay-row" id="payBankRow"><span>Banka</span><b id="payBank"></b></div>
