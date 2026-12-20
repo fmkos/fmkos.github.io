@@ -438,8 +438,7 @@
     $('payDesc').textContent = pay.description;
     $('payNote').hidden = !pay.note;
     $('payNote').textContent = pay.note || '';
-    $('payTelegram').hidden = !p.telegram;
-    setLink($('payTelegram'), p.telegram);
+    setLink($('payTelegram'), DEKONT_URL);
     state.payCode = pay.code || '';
     showPayReported();
   }
@@ -467,6 +466,19 @@
   /** "Ödemeyi yaptım": size bildirim gider. Aynı bildirim bir saat içinde tekrar gönderilmez. */
   var PAY_KEY = 'fmkos_odeme_bildirimi';
   var PAY_REPEAT_MS = 3600000;
+  /** Dekont doğrudan sahibin Telegram hesabına gider; ona basılmadan "Ödemeyi yaptım" açılmaz. */
+  var DEKONT_URL = 'https://t.me/fmkosprime?text=' + encodeURIComponent('Merhaba, FMKOS ödememi yaptım. Dekontu ekte gönderiyorum.\nKayıtlı e-postam: ');
+  var DEKONT_KEY = 'fmkos_dekont';
+  function dekontOpened() {
+    if (!state.payCode) return false;
+    if (state.dekont === state.payCode) return true;
+    try { return localStorage.getItem(DEKONT_KEY) === state.payCode; } catch (e) { return false; }
+  }
+  function openDekont() {
+    state.dekont = state.payCode;
+    try { localStorage.setItem(DEKONT_KEY, state.payCode); } catch (e) { /* depolama kapalı */ }
+    showPayReported();
+  }
   function payReported() {
     if (state.paySent && state.paySent.code === state.payCode && Date.now() - state.paySent.time < PAY_REPEAT_MS) return true;
     try {
@@ -476,9 +488,17 @@
   }
   function showPayReported() {
     var sent = payReported();
-    $('payReport').disabled = sent || !!state.paySending;
-    $('payReportText').textContent = sent ? 'Bildiriminiz iletildi' : 'Ödemeyi yaptım';
-    if (sent) payMessage('Teşekkürler. Ödemenizi kontrol edip onayladığımızda bu sayfa kendiliğinden güncellenir. Dekontu da gönderirseniz kontrol kolaylaşır.', true);
+    var ready = dekontOpened();
+    $('payReport').disabled = sent || !ready || !!state.paySending;
+    $('payReport').classList.toggle('primary', ready && !sent);
+    $('payReport').classList.toggle('ghost', !ready || sent);
+    $('payTelegram').classList.toggle('primary', !ready);
+    $('payTelegram').classList.toggle('ghost', ready);
+    $('payReportText').textContent = sent ? 'Bildiriminiz iletildi' : '2. Ödemeyi yaptım';
+    $('payAdim').hidden = sent;
+    $('payAdim').textContent = ready ? 'Dekontu gönderdiyseniz şimdi “Ödemeyi yaptım” düğmesine basın.'
+      : 'Önce dekontu Telegram’dan gönderin. “Ödemeyi yaptım” düğmesi ondan sonra açılır.';
+    if (sent) payMessage('Teşekkürler. Dekontunuzu kontrol edip ödemenizi onayladığımızda bu sayfa kendiliğinden güncellenir.', true);
     else if ($('payReportMsg').classList.contains('ok')) payMessage('');
   }
   function payMessage(text, isOk) {
@@ -487,7 +507,7 @@
     $('payReportMsg').className = 'pay-durum' + (isOk ? ' ok' : '');
   }
   function reportPayment() {
-    if (state.paySending || payReported()) return;
+    if (state.paySending || payReported() || !dekontOpened()) return;
     var code = state.payCode;
     state.paySending = true;
     $('payReport').disabled = true;
@@ -684,6 +704,7 @@
     $('announceClose').addEventListener('click', closeAnnouncement);
     $('pCopy').addEventListener('click', copyLicense);
     $('payReport').addEventListener('click', reportPayment);
+    $('payTelegram').addEventListener('click', openDekont);
     bindOtp();
     bindRegPackages();
     bindSerialReader();

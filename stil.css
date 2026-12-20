@@ -350,6 +350,7 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .pay-uyari{margin:8px 0 6px;padding:11px 14px;border-radius:12px;font-size:14.5px;font-weight:600;line-height:1.5;background:rgba(255,182,72,.1);border:1px solid rgba(255,182,72,.38);color:var(--warn)}
 .mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.02em}
 .pay-note{color:var(--muted);font-size:14.5px;margin:12px 0 16px}
+.pay-adim{margin:0 0 12px;font-size:14.5px;font-weight:600;color:var(--text)}
 .pay-actions{display:flex;flex-wrap:wrap;gap:12px}
 .pay-durum{margin-top:14px;padding:12px 15px;border-radius:12px;font-size:14.5px;font-weight:600;background:rgba(255,107,122,.1);border:1px solid rgba(255,107,122,.35);color:#ffb3bb}
 .pay-durum.ok{background:rgba(53,211,154,.1);border-color:rgba(53,211,154,.35);color:#9bebcd}
