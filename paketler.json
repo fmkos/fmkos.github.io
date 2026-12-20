@@ -362,5 +362,33 @@
   "surum": "OS4.0.8.0.FMK",
   "no": 9,
   "tur": "tam"
+ },
+ {
+  "boyut": 10956976754,
+  "hat": "madrid-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 10,
+  "tur": "tam"
+ },
+ {
+  "boyut": 10839526274,
+  "hat": "hongkong-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 10,
+  "tur": "tam"
+ },
+ {
+  "boyut": 8805559426,
+  "hat": "popsicle-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 14,
+  "tur": "tam"
+ },
+ {
+  "boyut": 8793274482,
+  "hat": "pandora-OS4",
+  "surum": "OS4.0.58.0.FMK",
+  "no": 9,
+  "tur": "tam"
  }
 ]
