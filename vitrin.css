@@ -181,3 +181,4 @@
 /* ---- duyuru düğmesi ---- */
 .an-git{flex:none;min-height:36px;padding:0 15px;border-radius:99px;background:var(--orange2);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;transition:background .2s}
 .an-git:hover{background:var(--amber)}
+@media (max-width:680px){.an-ic:has(.an-git:not([hidden])){flex-wrap:wrap;gap:8px 10px}.an-ic:has(.an-git:not([hidden])) .an-etiket{display:none}.an-git{min-height:40px}}
