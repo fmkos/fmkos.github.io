@@ -47,7 +47,7 @@
   /** Yerel önizleme için sahte sunucu (Google dışında açıldığında). Kod: 123456 */
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
-    var pub = { version: 'OS3.0.570.0.FMK', secenek: { popsicle: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }], pandora: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
+    var pub = { version: 'OS3.9.7.5.FMK', secenek: { popsicle: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }], pandora: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
       versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK', hongkong: 'OS4.0.8.0.FMK', madrid: 'OS4.0.8.0.FMK' },
       price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
     var answers = {

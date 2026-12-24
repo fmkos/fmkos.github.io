@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com http://127.0.0.1:47615; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com http://127.0.0.1:47615; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>FMKOS Prime | Xiaomi için tam Türkçe Global ROM</title>
   <meta name="description" content="Xiaomi 17 Pro, 17 Pro Max, 17 Ultra ve 15 Ultra için tam Türkçe Global ROM. Cihaza özel lisans, uzaktan kurulum ve güncelleme denetimi tek panelde.">
@@ -22,9 +22,12 @@
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="stil.css?v=a7a6de18">
   <link rel="stylesheet" href="vitrin.css?v=2b889ef0">
+  <link rel="stylesheet" href="telefon.css?v=5fcc2bbd">
   <script src="vitrin.js?v=15fcdc09" defer></script>
-  <script src="telefon.js?v=48a15cdb" defer></script>
-  <script src="app.js?v=0aebc420" defer></script>
+  <script src="telefon.js?v=70f96fdf" defer></script>
+  <script src="telefon-uyg.js?v=12129c9f" defer></script>
+  <script src="telefon-ayar.js?v=ad8d4ca3" defer></script>
+  <script src="app.js?v=2676ade1" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -143,29 +146,27 @@
 
     <div id="vitrinSite">
     <div id="vitrin">
-      <!-- 1. Gezilebilir telefon: ekranlar gerçek FMKOS görüntüleridir (telefon.js) -->
+      <!-- 1. Gezilebilir telefon: telefon.js, telefon-uyg.js, telefon-ayar.js -->
       <section class="section vt" id="ozellikler">
         <div class="bas orta"><h2 class="title">Almadan önce <em>içinde gezin.</em></h2>
-          <p class="alt">Gördüğünüz ekranlar FMKOS'un gerçek ekranları. Kilidi açın, uygulamalara girin, ayarları değiştirin.</p></div>
+          <p class="alt">Kaydırın, dokunun, uygulamalara girin. Temalar, simgeler ve menüler FMKOS'tan alındı.</p></div>
         <div class="dene" data-telefon>
-          <div class="dene-liste" role="group" aria-label="Ekrana git">
-            <button type="button" data-sec="ayarlar" aria-pressed="false"><svg class="ic"><use href="#i-lang"/></svg><span><b>Baştan sona Türkçe</b><small>Ayarlar, aramalar, mesajlar ve denetim merkezi Türkçe. Çince menüde yol aramazsınız.</small></span></button>
-            <button type="button" data-sec="ada" aria-pressed="false"><svg class="ic"><use href="#i-island"/></svg><span><b>Dinamik Ada sizin kurallarınızla</b><small>Bildirim biçimini, süresini ve kilit ekranında ne görüneceğini siz seçersiniz. Anahtarları deneyin.</small></span></button>
-            <button type="button" data-sec="arkayuz" aria-pressed="false"><svg class="ic"><use href="#i-rear"/></svg><span><b>Arka ekrandan arama</b><small>17 Pro serisinde aramayı arkadan yanıtlayın. Bu, telefondan alınmış gerçek arama ekranı.</small></span></button>
-            <button type="button" data-sec="temalar" aria-pressed="false"><svg class="ic"><use href="#i-wand"/></svg><span><b>Tek dokunuşla başka bir telefon</b><small>Hazır temalardan birini seçin, kilit ekranı ve simgeler birlikte değişsin.</small></span></button>
-            <button type="button" data-sec="ekran" aria-pressed="false"><svg class="ic"><use href="#i-bolt"/></svg><span><b>Ekranı kendinize göre ayarlayın</b><small>120 Hz, okuma modu, kaydırma animasyonu ve yazı tipi tek sayfada.</small></span></button>
-            <button type="button" data-sec="hakkinda" aria-pressed="false"><svg class="ic"><use href="#i-shield"/></svg><span><b>Telefonunuzun adı FMKOS</b><small>Sürüm, Android ve güvenlik güncellemesi Telefon hakkında ekranında açıkça yazar.</small></span></button>
+          <div class="dene-liste" role="group" aria-label="Telefonda göster">
+            <button type="button" data-sec="ada" aria-pressed="false"><svg class="ic"><use href="#i-island"/></svg><span><b>Dinamik Ada</b><small>Adanın nasıl açıldığını izleyin. Mesaj, arama ve müzik düğmelerini de deneyin.</small></span></button>
+            <button type="button" data-sec="arkayuz" aria-pressed="false"><svg class="ic"><use href="#i-rear"/></svg><span><b>Videoyu arka ekrana atın</b><small>Bildirim çubuğundaki arka ekran simgesine dokunun, video arka ekranda sürsün.</small></span></button>
+            <button type="button" data-sec="uygulamalar" aria-pressed="false"><svg class="ic"><use href="#i-apps"/></svg><span><b>Uygulamalara girin</b><small>Rehberden arayın, mesaj yazın, fotoğraf çekin. Ana ekranı yana kaydırın.</small></span></button>
+            <button type="button" data-sec="temalar" aria-pressed="false"><svg class="ic"><use href="#i-wand"/></svg><span><b>Tek dokunuşla başka bir telefon</b><small>Bir tema seçin, kilit ekranı ve bütün simgeler birlikte değişsin.</small></span></button>
+            <button type="button" data-sec="ayarlar" aria-pressed="false"><svg class="ic"><use href="#i-lang"/></svg><span><b>Baştan sona Türkçe Ayarlar</b><small>Menülerin içine girin, anahtarları açıp kapatın.</small></span></button>
+            <button type="button" data-sec="hakkinda" aria-pressed="false"><svg class="ic"><use href="#i-shield"/></svg><span><b>Telefonunuzun adı FMKOS</b><small>Sürüm bilgisi Telefon hakkında ekranında açıkça yazar.</small></span></button>
           </div>
           <div class="dene-sahne">
             <span class="hale"></span>
             <div class="tel-kap">
               <div class="on-tel"><i class="on-kam"></i><div class="cam"></div></div>
-              <div class="tuslar"><button type="button" data-tus="geri">Geri</button><button type="button" data-tus="ev">Ana ekran</button><button type="button" data-tus="ac">Yeniden başlat</button></div>
+              <div class="tuslar"><button type="button" data-tus="arka" hidden>Ön ekrana al</button><button type="button" data-tus="geri">Geri</button><button type="button" data-tus="ev">Ana ekran</button><button type="button" data-tus="ac">Yeniden başlat</button></div>
             </div>
             <div class="stage arka-sahne" aria-hidden="true">
-              <div class="phone p-max real"><div class="island full"><div class="rear demo">
-                <img class="arka-kare on" src="img/ekran/arama1.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arama2.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arama3.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arka-prime.webp" alt="" loading="lazy">
-              </div></div><i class="lens-cut c1"></i><i class="lens-cut c2"></i><i class="lens-cut cf"></i></div>
+              <div class="phone p-max real"><div class="island full"><div class="rear demo"></div></div><i class="lens-cut c1"></i><i class="lens-cut c2"></i><i class="lens-cut cf"></i></div>
             </div>
           </div>
         </div>
