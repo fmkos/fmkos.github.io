@@ -177,3 +177,31 @@
   .dene .cam input{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.dene *{animation:none!important;transition-duration:.01s!important}}
+
+/* mobilde tam ekran (telefon-tam.js) */
+.tam-ac,.tam-kapat{display:none}
+@media (max-width:680px),(pointer:coarse) and (max-width:1020px){
+  .dene-sahne:not(.tam) .tuslar{display:none}
+  .dene-sahne:not(.tam) .tam-ac{position:absolute;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;padding-bottom:84px;border-radius:inherit;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+  .tam-ac span{padding:13px 22px;border-radius:99px;background:var(--orange2);color:var(--ink);font-weight:700;font-size:16px;box-shadow:0 12px 34px rgba(0,0,0,.55)}
+  .dene-sahne:not(.tam){min-height:630px}
+}
+.tam-acik,.tam-acik body{overflow:hidden;overscroll-behavior:none}
+.dene .dene-sahne.tam{--ty:100vh;position:fixed;inset:0;z-index:9999;margin:0;min-height:0;padding-top:52px;background:#05070c;overflow:hidden;touch-action:none}
+@supports (height:100dvh){.dene .dene-sahne.tam{--ty:100dvh}}
+.tam .tam-kapat{position:absolute;z-index:40;right:6px;top:4px;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:99px;background:var(--orange2);color:var(--ink);font-weight:700;font-size:15px}
+.tam-kapat .ti{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.dene:not(.cift) .tam .tuslar{position:absolute;left:6px;top:4px;margin:0;gap:6px;flex-wrap:nowrap}
+.dene:not(.cift) .tam .tuslar button{padding:0 12px;font-size:13.5px;white-space:nowrap}
+.dene:not(.cift) .tam [data-tus=geri],.dene:not(.cift) .tam [data-tus=ac]{display:none}
+.dene:not(.cift) .tam{--tg:min(100vw - 8px,(var(--ty) - 58px)*.6)}
+.dene:not(.cift) .tam .on-tel{width:calc(var(--tg));height:calc(var(--ty) - 58px);padding:5px;border-radius:40px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px rgba(255,255,255,.14)}
+.dene:not(.cift) .tam .cam{inset:5px;border-radius:35px;font-size:min(var(--tg)/21.6,(var(--ty) - 68px)/45)}
+.dene:not(.cift) .tam .on-kam{top:18px}
+.dene:not(.cift) .tam .arka-sahne{display:none}
+.dene.cift .tam [data-tus=geri],.dene.cift .tam [data-tus=son],.dene.cift .tam [data-tus=ac]{display:none}
+@media (max-width:680px){.dene.cift .tam .tel-kap{zoom:.58}.dene.cift .tam .arka-sahne.stage{font-size:6.4px}}
+@media (max-width:359px){
+  .dene:not(.cift) .tam .tuslar button{padding:0 9px;font-size:12.5px}.tam .tam-kapat{padding:0 10px;gap:4px;font-size:13.5px}.dene:not(.cift) .tam .tuslar{gap:4px;left:4px}
+  .dene.cift .tam .tel-kap{zoom:.48}.dene.cift .tam .arka-sahne.stage{font-size:5.4px}
+}

@@ -885,7 +885,8 @@
   /** Telefondan okunan ham metin -> { ver, no, line, dev }. Eski paketlerde R satırı yoktur; dosyadan/parmak izinden tanınır. */
   function parsePhone(raw) {
     var x = String(raw || '').split('|').map(function (t) { return t.trim(); });
-    var ver = x[1] || String(x[0] || '').replace(/-R\d+$/, ''), line = osLine(x[2] || ver), no = buildNo(x[0]);
+    // Numara satırı "...-R7", Ultra ve 18 paketlerinde "...-G11" / "...-P9" biçimindedir.
+    var ver = x[1] || String(x[0] || '').replace(/-[RGP]\d+$/, ''), line = osLine(x[2] || ver), no = buildNo(x[0]) || Number((String(x[0] || '').match(/-[GP](\d{1,6})$/) || [])[1] || 0);
     if (!no && line === 'OS4') no = Number((String(x[4] || '').match(/\.FMK[GP](\d+):/) || [])[1] || 0);
     if (!no && line === 'OS3' && String(x[5] || '').indexOf(R56_FILE) === 0) no = 56;
     return { ver: ver, no: no, line: line, dev: x[3] || '' };
