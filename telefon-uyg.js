@@ -101,6 +101,7 @@
   }
   A.rehber = function () { return peoplePage(true); };
   A.telefon = function (app, param) {
+    app.resume = function () { return call ? 'arama' : undefined; };
     if (param === 'arama' && call) return callPage();
     var s = page('Telefon', { noBack: true }), list = h('div', 'liste'), shown = h('output', 'numara'), pad = h('div', 'tus-tak'), number = '';
     calls.forEach(function (c) { list.append(row({ icon: avatar(c.p), title: c.p.name, sub: c.p.no + ' · ' + c.when, go: function () { startCall(c.p); }, end: icon('tel') })); });
@@ -156,6 +157,7 @@
   }
   A.mesaj = function (app, name) {
     app.close = function () { openThread = ''; };
+    app.resume = function () { return openThread || undefined; };
     if (name) return threadPage(name);
     var s = page('Mesajlar', { noBack: true }), list = h('div', 'liste');
     Object.keys(threads).forEach(function (n) { var t = threads[n], last = t.list[t.list.length - 1]; list.append(row({ icon: avatar(t.p), title: n, sub: last ? last[1] : '', value: t.when, go: function () { T.push(threadPage(n)); } })); });
@@ -440,6 +442,8 @@
   };
 
   T.reset = function () { if (call) endCall(); stopVideo(); clearInterval(timerId); if (music.isOn) music.toggle(); T.setRear(''); recs = {}; T.state.live = []; T.state.notes = []; T.restIsland(); };
+  /** Açık uygulamalardan atılan uygulamanın arkada süren işi de biter. */
+  T.onKill = function (id) { if (id === 'muzik' && music.isOn) music.toggle(); if (id === 'video') stopVideo(); if (recs[id]) T.toggleRecord(id); };
   /** Soldaki başlıklar telefonu ilgili yere götürür. */
   T.jump = function (id) {
     if (id === 'arkayuz') { T.openApp('video', null, 0); if (T.state.rear !== 'video') setTimeout(function () { if (T.state.rear !== 'video') T.toggleRearVideo(); }, 700); return; }

@@ -59,7 +59,7 @@
 
   /* ---------- katmanlar ---------- */
   var L = {
-    duvar: h('div', 'duvar'), ev: h('div', 'ev-kat'), kap: h('div', 'uyg-kat'), kilit: h('div', 'kilit-kat'), golge: h('div', 'golge'),
+    duvar: h('div', 'duvar'), ev: h('div', 'ev-kat'), kap: h('div', 'uyg-kat'), kilit: h('div', 'kilit-kat'), son: h('div', 'son-kat'), golge: h('div', 'golge'),
     durum: h('div', 'ustbar'), ada: h('button', 'ada'), bant: h('div', 'bant-kat'), kis: h('div', 'kis'), jest: h('button', 'jest'), tepe: h('div', 'tepe'), kenar: h('div', 'kenar'), kenar2: h('div', 'kenar sag-k'), ok: h('div', 'geri-ok', icon('geri'))
   };
   Object.keys(L).forEach(function (k) { glass.append(L[k]); });
@@ -116,7 +116,7 @@
   function setWallpaper(src) { L.duvar.style.backgroundImage = 'url("' + src + '")'; }
 
   /* ---------- kilit ---------- */
-  function lock() { closeShade(); dropApp(); state.isLocked = true; L.kilit.style.transform = ''; glass.classList.add('kilitli'); markTab(''); }
+  function lock() { closeShade(); hideRecents(); dropApp(); state.isLocked = true; L.kilit.style.transform = ''; glass.classList.add('kilitli'); markTab(''); }
   function unlock(from) {
     if (!state.isLocked) return;
     state.isLocked = false;
@@ -128,19 +128,45 @@
   }
 
   /* ---------- uygulama penceresi ---------- */
+  /* Açık uygulamalar: listedekiler kaldığı yerden sürer; diğerleri (içeriği sık değişenler) baştan açılır. */
+  var KEPT = ['ayarlar', 'tarayici', 'muzik', 'saat', 'hesap', 'notlar', 'dosya', 'hava', 'kamera', 'rehber', 'takvim', 'pusula', 'guvenlik', 'kaydedici', 'ekrankaydi'];
+  var MAX_RECENTS = 8, CARD_SCALE = 0.62, HOLD_MS = 220, HOLD_PX = 55, recents = [];
+  function snapshot(app) {
+    var copy = app.el.cloneNode(true), from = app.el.querySelectorAll('.kay-y,.kay-x');
+    copy.removeAttribute('style'); copy.inert = true;
+    Array.prototype.forEach.call(copy.querySelectorAll('video'), function (v) { var i = h('img'); i.src = v.poster; i.alt = ''; v.replaceWith(i); });
+    copy.places = Array.prototype.map.call(from, function (e) { return [e.scrollLeft, e.scrollTop]; });
+    return copy;
+  }
+  function destroy(entry) { if (!entry.app) return; if (entry.app.close) entry.app.close(); entry.app.el.remove(); }
+  function forget(id) { recents.forEach(function (r) { if (r.id === id) destroy(r); }); recents = recents.filter(function (r) { return r.id !== id; }); }
+  /** Uygulamayı arka plana alır; ekrandan kaldırmak çağıranın işidir. */
+  function sleep(app) {
+    var isKept = KEPT.indexOf(app.id) >= 0, entry = { id: app.id, node: snapshot(app), app: isKept ? app : null, param: app.resume ? app.resume() : undefined };
+    forget(app.id);
+    if (!isKept && app.close) app.close();
+    recents = [entry].concat(recents);
+    recents.slice(MAX_RECENTS).forEach(destroy);
+    recents = recents.slice(0, MAX_RECENTS);
+    state.app = null; app.el.inert = true;
+    return isKept;
+  }
   function dropApp() {
-    if (!state.app) return;
-    if (state.app.close) state.app.close();
-    state.app.el.remove(); state.app = null; tint();
+    var app = state.app;
+    if (!app) return;
+    if (sleep(app)) { app.el.style.transform = ''; app.el.classList.add('uyku'); } else app.el.remove();
+    tint();
   }
   function openApp(id, source, param) {
-    unlock(); closeShade();
+    unlock(); closeShade(); hideRecents();
     if (state.app && state.app.id === id && param === undefined) { markTab(id); return; }
     dropApp();
-    var el = h('div', 'uyg'), app = { id: id, el: el, pages: [], close: null };
+    var slept = recents.filter(function (r) { return r.id === id; })[0], isResumed = !!(slept && slept.app && param === undefined);
+    if (slept && !isResumed) forget(id);
+    var app = isResumed ? slept.app : { id: id, el: h('div', 'uyg'), pages: [], close: null }, el = app.el;
     state.app = app;
-    L.kap.append(el);
-    push(T.apps[id](app, param), true);
+    if (isResumed) { recents = recents.filter(function (r) { return r !== slept; }); el.classList.remove('uyku'); el.inert = false; tint(); }
+    else { L.kap.append(el); push(T.apps[id](app, param), true); }
     markTab(id);
     var g = glass.getBoundingClientRect(), r = source ? source.getBoundingClientRect() : null, k = g.width / glass.offsetWidth;
     app.from = r && r.width ? { x: (r.left - g.left) / k, y: (r.top - g.top) / k, s: r.width / g.width } : { x: glass.offsetWidth * 0.4, y: glass.offsetHeight * 0.6, s: 0.2 };
@@ -162,19 +188,19 @@
   function home() {
     closeShade();
     if (state.isLocked) { unlock(); return; }
+    if (L.son.classList.contains('on')) { hideRecents(); return; }
     var app = state.app;
     markTab('');
     if (!app) { L.ev.querySelector('.sayfalar').scrollTo({ left: 0, behavior: 'smooth' }); return; }
-    state.app = null; tint();
-    if (app.close) app.close();
-    app.el.inert = true;
-    var now = app.el.style.transform || 'none';
+    var isKept = sleep(app), now = app.el.style.transform || 'none';
+    tint();
     app.el.style.transform = '';
-    anim(app.el, [{ transform: now, opacity: 1, borderRadius: '44px' }, { transform: small(app.from), opacity: 0, borderRadius: '70px' }], 330, function () { app.el.remove(); });
+    anim(app.el, [{ transform: now, opacity: 1, borderRadius: '44px' }, { transform: small(app.from), opacity: 0, borderRadius: '70px' }], 330, function () { if (state.app === app) return; if (isKept) app.el.classList.add('uyku'); else app.el.remove(); });
     anim(L.ev, [{ transform: 'scale(.92)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], 380);
   }
   function back() {
     if (L.golge.classList.contains('on')) { closeShade(); return; }
+    if (L.son.classList.contains('on')) { hideRecents(); return; }
     var app = state.app;
     if (!app) return;
     var now = app.pages[app.pages.length - 1];
@@ -188,6 +214,46 @@
     anim(top, [{ transform: 'none' }, { transform: 'translateX(100%)' }], 300, function () { top.remove(); });
     tint();
   }
+  /* ---------- açık uygulamalar ekranı ---------- */
+  function hideRecents() { L.son.classList.remove('on'); L.son.inert = true; }
+  function showRecents() {
+    if (state.isLocked) return;
+    closeShade(); dropApp(); markTab('');
+    paintRecents(); L.son.classList.add('on'); L.son.inert = false;
+    var first = L.son.querySelector('.son-kart');
+    if (first) anim(first, [{ transform: 'translateY(4em) scale(1.45)' }, { transform: 'none' }], 380);
+  }
+  function killApp(id) { forget(id); T.onKill(id); }
+  function paintRecents() {
+    var rail = h('div', 'son-raf kay-x');
+    if (!recents.length) { L.son.replaceChildren(h('p', 'bos', 'Açık uygulama yok')); return; }
+    recents.forEach(function (r) { rail.append(recentCard(r)); });
+    L.son.replaceChildren(rail, button('son-temizle', 'Tümünü kapat', function () {
+      recents.slice().forEach(function (r, i) { killApp(r.id); });
+      anim(rail, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-60%)', opacity: 0 }], 260, hideRecents);
+    }, icon('kapat')));
+    recents.forEach(function (r) { Array.prototype.forEach.call(r.node.querySelectorAll('.kay-y,.kay-x'), function (e, i) { var p = r.node.places[i]; if (p) { e.scrollLeft = p[0]; e.scrollTop = p[1]; } }); });
+  }
+  /** Dokununca uygulama açılır, yukarı atınca (ya da Delete tuşuyla) kapanır. */
+  function recentCard(r) {
+    var w = glass.offsetWidth, tall = glass.offsetHeight, view = h('span', 'son-onizleme', r.node);
+    var card = button('son-kart', NAMES[r.id] + ' uygulamasına dön', function () { openApp(r.id, view, r.param); }, h('span', 'son-ad', appIcon(r.id), h('span', '', NAMES[r.id])), view);
+    view.style.width = w * CARD_SCALE + 'px'; view.style.height = tall * CARD_SCALE + 'px';
+    r.node.style.cssText = 'width:' + w + 'px;height:' + tall + 'px;transform:scale(' + CARD_SCALE + ')';
+    function away(from) { anim(card, [{ transform: 'translateY(' + from + 'px)', opacity: 1 }, { transform: 'translateY(-120%)', opacity: 0 }], 240, function () { killApp(r.id); if (recents.length) { card.remove(); } else hideRecents(); }); }
+    drag(card, function (dx, dy, s) {
+      if (s.isUp === undefined) { s.isUp = dy < 0 && -dy > Math.abs(dx); if (s.isUp) isPulling = true; }
+      if (s.isUp) card.style.transform = 'translateY(' + Math.min(0, dy) + 'px)';
+    }, function (dx, dy, s) {
+      if (!s.isUp) return;
+      isPulling = false; card.style.transform = '';
+      if (dy < -SWIPE_PX * 1.5) away(dy); else anim(card, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], 220);
+    });
+    card.addEventListener('keydown', function (e) { if (e.key === 'Delete') away(0); });
+    return card;
+  }
+  L.son.addEventListener('click', function (e) { if (!e.target.closest('button')) hideRecents(); });
+
   /** Uygulama sayfası; hepsinde sol üstte geri vardır. opt: {isDark, isPlain (başlıksız), noBack (uygulamanın ilk sayfası, büyük başlık), action} */
   function page(title, opt) {
     opt = opt || {};
@@ -369,10 +435,16 @@
     if (!s.isSlider && s.axis === 'x' && Math.abs(dx) > SWIPE_PX) shadeTab(dx < 0 ? 1 : 0);
   });
 
-  drag(L.jest, function (dx, dy) {
+  /* Alt çizgi: hızlı yukarı = ana ekran, yukarı çekip bekletince = açık uygulamalar. */
+  drag(L.jest, function (dx, dy, s) {
+    if (s.isRecents) return;
     var app = state.app, up = Math.min(0, dy);
+    if (s.at === undefined || Math.abs(dy - s.at) > 4) {
+      s.at = dy; clearTimeout(s.hold);
+      if (up < -HOLD_PX) s.hold = setTimeout(function () { s.isRecents = true; showRecents(); }, HOLD_MS);
+    }
     if (app) { app.el.style.transform = 'translateY(' + up * 0.5 + 'px) scale(' + Math.max(0.5, 1 + up / 700) + ')'; app.el.style.borderRadius = '44px'; }
-  }, function (dx, dy) { if (dy < -SWIPE_PX) home(); else if (state.app) state.app.el.style.transform = ''; });
+  }, function (dx, dy, s) { clearTimeout(s.hold); if (s.isRecents) return; if (dy < -SWIPE_PX) home(); else if (state.app) state.app.el.style.transform = ''; });
   L.jest.addEventListener('click', home);
 
   /* Sol ve sağ kenardan (çerçevenin kendisi dahil) içeri kaydırınca geri gider; ok parmağı izler. */
@@ -444,13 +516,13 @@
   function boot() {
     var logo = h('img'), layer = h('div', 'katman acilis', logo);
     state.isBooted = true;
-    T.reset(); lock(); applyTheme(state.theme);
+    hideRecents(); T.reset(); lock(); recents.forEach(destroy); recents = []; applyTheme(state.theme);
     logo.src = 'img/acilis.webp'; logo.alt = 'FMKOS açılıyor';
     glass.append(layer);
     setTimeout(function () { anim(layer, [{ opacity: 1 }, { opacity: 0 }], 450, function () { layer.remove(); }); }, BOOT_MS);
   }
 
-  var T = window.FMKTel = { h: h, icon: icon, button: button, picture: picture, page: page, push: push, back: back, home: home, openApp: openApp, appIcon: appIcon, anim: anim,
+  var T = window.FMKTel = { h: h, icon: icon, button: button, picture: picture, page: page, push: push, back: back, home: home, showRecents: showRecents, openApp: openApp, appIcon: appIcon, anim: anim,
     notify: notify, toast: toast, island: island, expand: expand, setLive: setLive, act: act, restIsland: restIsland, setRear: setRear, closeShade: closeShade, openShade: openShade,
     lock: lock, applyTheme: applyTheme, setWallpaper: setWallpaper, duration: duration, clock: clock, state: state, glass: glass, box: box, dim: L.kis, wall: L.duvar, statusEl: statusEl, batteryEl: pilEl, rearBox: rearBox, THEMES: THEMES, NAMES: NAMES, IMG: IMG, isStill: isStill, tint: tint, apps: {} };
 
@@ -460,6 +532,7 @@
     tabs.forEach(function (t) { t.addEventListener('click', function () { T.jump(t.dataset.sec); markTab(t.dataset.sec); }); });
     box.querySelector('[data-tus=geri]').addEventListener('click', back);
     box.querySelector('[data-tus=ev]').addEventListener('click', home);
+    box.querySelector('[data-tus=son]').addEventListener('click', function () { if (L.son.classList.contains('on')) hideRecents(); else { unlock(); showRecents(); } });
     box.querySelector('[data-tus=ac]').addEventListener('click', boot);
     box.querySelector('[data-tus=arka]').addEventListener('click', function () { T.closeRear(); });
     if (!('IntersectionObserver' in window)) { boot(); return; }
