@@ -21,7 +21,10 @@
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="stil.css?v=a7a6de18">
-  <script src="app.js?v=9d33ec81" defer></script>
+  <link rel="stylesheet" href="vitrin.css?v=c2cf607a">
+  <script src="vitrin.js?v=15fcdc09" defer></script>
+  <script src="telefon.js?v=48a15cdb" defer></script>
+  <script src="app.js?v=e4f7b749" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -47,6 +50,10 @@
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-nfc" viewBox="0 0 24 24"><path d="M6 8.5c1.6 2.200 1.600 4.800 0 7M10 6c2.700 3.600 2.700 8.400 0 12M14 3.500c3.800 5 3.800 12 0 17"/></symbol>
+      <symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l1.500 5L8 10.500a12 12 0 0 0 5.500 5.500l1.500-2.500 5 1.500v4a1.500 1.500 0 0 1-1.500 1.500C10.500 20 4 13.500 3.500 5.500A1.500 1.500 0 0 1 5 4z"/></symbol>
+      <symbol id="i-pil" viewBox="0 0 24 24"><rect x="3" y="7.500" width="16" height="9" rx="2.500"/><path d="M21.500 10.500v3M6.500 10.500v3M10 10.500v3M13.500 10.500v3"/></symbol>
+      <symbol id="i-goz" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     </defs>
   </svg>
   <div id="announce" class="announce" hidden>
@@ -60,12 +67,13 @@
       <img class="brand-title" src="img/baslik.webp" alt="FMKOS Prime" width="191" height="26">
     </button>
     <nav class="nav-links" id="navLinks" aria-label="Bölümler">
-      <button type="button" data-go="cihazlar">Cihazlar</button>
       <button type="button" data-go="ozellikler">Özellikler</button>
-      <button type="button" data-go="kurulum">Nasıl çalışır?</button>
+      <button type="button" data-go="destek">Uzaktan destek</button>
+      <button type="button" data-go="cihazlar">Cihazlar</button>
+      <button type="button" data-go="kurulum">Kurulum</button>
       <button type="button" data-go="sss">Sorular</button>
       <a href="yenilikler.html">Yenilikler</a>
-      <a href="https://miuitrforum.github.io/" target="_blank" rel="noopener">Forum</a>
+      <a href="https://miuiforum.tr/" target="_blank" rel="noopener">Forum</a>
     </nav>
     <div class="nav-actions">
       <a class="btn ghost sm" id="navTelegram" data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener" aria-label="Telegram destek"><svg class="ic"><use href="#i-send"/></svg><span>Destek</span></a>
@@ -133,6 +141,128 @@
       <li><svg class="ic"><use href="#i-send"/></svg><div><b>Ulaşılabilir destek</b><span>Sorunuz olduğunda Telegram'dan yazın</span></div></li>
     </ul>
 
+    <div id="vitrinSite">
+    <div id="vitrin">
+      <!-- 1. Gezilebilir telefon: ekranlar gerçek FMKOS görüntüleridir (telefon.js) -->
+      <section class="section vt" id="ozellikler">
+        <div class="bas orta"><h2 class="title">Almadan önce <em>içinde gezin.</em></h2>
+          <p class="alt">Gördüğünüz ekranlar FMKOS'un gerçek ekranları. Kilidi açın, uygulamalara girin, ayarları değiştirin.</p></div>
+        <div class="dene" data-telefon>
+          <div class="dene-liste" role="group" aria-label="Ekrana git">
+            <button type="button" data-sec="ayarlar" aria-pressed="false"><svg class="ic"><use href="#i-lang"/></svg><span><b>Baştan sona Türkçe</b><small>Ayarlar, aramalar, mesajlar ve denetim merkezi Türkçe. Çince menüde yol aramazsınız.</small></span></button>
+            <button type="button" data-sec="ada" aria-pressed="false"><svg class="ic"><use href="#i-island"/></svg><span><b>Dinamik Ada sizin kurallarınızla</b><small>Bildirim biçimini, süresini ve kilit ekranında ne görüneceğini siz seçersiniz. Anahtarları deneyin.</small></span></button>
+            <button type="button" data-sec="arkayuz" aria-pressed="false"><svg class="ic"><use href="#i-rear"/></svg><span><b>Arka ekrandan arama</b><small>17 Pro serisinde aramayı arkadan yanıtlayın. Bu, telefondan alınmış gerçek arama ekranı.</small></span></button>
+            <button type="button" data-sec="temalar" aria-pressed="false"><svg class="ic"><use href="#i-wand"/></svg><span><b>Tek dokunuşla başka bir telefon</b><small>Hazır temalardan birini seçin, kilit ekranı ve simgeler birlikte değişsin.</small></span></button>
+            <button type="button" data-sec="ekran" aria-pressed="false"><svg class="ic"><use href="#i-bolt"/></svg><span><b>Ekranı kendinize göre ayarlayın</b><small>120 Hz, okuma modu, kaydırma animasyonu ve yazı tipi tek sayfada.</small></span></button>
+            <button type="button" data-sec="hakkinda" aria-pressed="false"><svg class="ic"><use href="#i-shield"/></svg><span><b>Telefonunuzun adı FMKOS</b><small>Sürüm, Android ve güvenlik güncellemesi Telefon hakkında ekranında açıkça yazar.</small></span></button>
+          </div>
+          <div class="dene-sahne">
+            <span class="hale"></span>
+            <div class="tel-kap">
+              <div class="on-tel"><i class="on-kam"></i><div class="cam"></div></div>
+              <div class="tuslar"><button type="button" data-tus="geri">Geri</button><button type="button" data-tus="ev">Ana ekran</button><button type="button" data-tus="ac">Yeniden başlat</button></div>
+            </div>
+            <div class="stage arka-sahne" aria-hidden="true">
+              <div class="phone p-max real"><div class="island full"><div class="rear demo">
+                <img class="arka-kare on" src="img/ekran/arama1.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arama2.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arama3.webp" alt="" loading="lazy"><img class="arka-kare" src="img/ekran/arka-prime.webp" alt="" loading="lazy">
+              </div></div><i class="lens-cut c1"></i><i class="lens-cut c2"></i><i class="lens-cut cf"></i></div>
+            </div>
+          </div>
+        </div>
+        <ul class="gunluk">
+          <li><svg class="ic"><use href="#i-nfc"/></svg><span><b>Bankacılık ve NFC</b>Banka uygulamaları ve temassız ödeme günlük kullanıma hazır gelir.</span></li>
+          <li><svg class="ic"><use href="#i-tel"/></svg><span><b>Bölünmeyen görüşme</b>Google Asistan görüşme sırasında dinlemez, karşı tarafın sesi kesilmez.</span></li>
+          <li><svg class="ic"><use href="#i-pil"/></svg><span><b>Tanıdığınız pil</b>Pil sağlığı, sıcaklık ve şarj sayısı elinizin altında.</span></li>
+        </ul>
+      </section>
+
+      <!-- 2. FMK Destek -->
+      <section class="vt bant" id="destek">
+        <div class="bant-ic">
+          <div class="d-yazi">
+            <h2 class="title">Uzaktayız ama <em>telefon elimizde gibi.</em></h2>
+            <p class="alt">Kendi yazdığımız FMK Destek ile bağlanırız. Telefonunuzun o anki halini canlı görür, her adımı ne yaptığımızı bilerek atarız.</p>
+            <ul class="d-mad">
+              <li><svg class="ic"><use href="#i-apps"/></svg><div><b>Ek program kurmazsınız</b><span>Bağlantı, Kurulum Aracı'nın içindeki tek düğmedir.</span></div></li>
+              <li><svg class="ic"><use href="#i-shield"/></svg><div><b>Siz onaylamadan başlamaz</b><span>Program önce sorar. "Bağlantıyı Kes" dediğiniz an biter.</span></div></li>
+              <li><svg class="ic"><use href="#i-refresh"/></svg><div><b>İnternet dalgalansa da sürer</b><span>Bağlantı koparsa kendiliğinden kurulur, kaldığı yerden devam ederiz.</span></div></li>
+              <li><svg class="ic"><use href="#i-goz"/></svg><div><b>Her şey gözünüzün önünde</b><span>İşlemler sizin ekranınızda yapılır, baştan sona izlersiniz.</span></div></li>
+            </ul>
+          </div>
+          <div class="oturum" data-oturum aria-hidden="true">
+            <div class="gercek-pen"><img src="img/ekran/arac-ana.webp" alt="" loading="lazy" data-kare="ana"><img src="img/ekran/arac-35.webp" alt="" loading="lazy" data-kare="35"><img src="img/ekran/arac-80.webp" alt="" loading="lazy" data-kare="80"></div>
+            <div class="on-tel ufak"><div class="cam"><div class="katman yazi">FASTBOOT</div><div class="katman acilis"><img src="img/acilis.webp" alt=""></div><img class="katman" src="img/ekran/palmiye-kilit.webp" alt="" loading="lazy"></div></div>
+            <p class="oturum-yazi"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Kurtarma -->
+      <section class="section vt" id="kurtarma">
+        <div class="kurtar" data-kurtar>
+          <div class="k-tel" aria-hidden="true"><div class="on-tel"><i class="on-kam"></i>
+<div class="cam k-ekran" data-hal="dongu"><div class="katman yazi"><b data-k-baslik></b><small data-k-alt></small></div><div class="katman acilis"><img src="img/acilis.webp" alt=""></div><img class="katman ev" src="img/ekran/palmiye-kilit.webp" alt="" loading="lazy"></div>
+          </div></div>
+          <div>
+            <h2 class="title">Telefonunuz açılmıyor mu? <em>Önce bize yazın.</em></h2>
+            <p class="alt">Logoda dönen, fastboot'ta, fastbootd'de ya da recovery'de kalan cihazları uzaktan komutlarla ayağa kaldırdık. Sizin telefonunuz hangisinde kaldı?</p>
+            <div class="k-sec" role="group" aria-label="Telefonun durumu">
+              <button type="button" data-k="dongu" aria-pressed="true">Logoda dönüyor</button><button type="button" data-k="fastboot" aria-pressed="false">Fastboot</button><button type="button" data-k="fastbootd" aria-pressed="false">FastbootD</button><button type="button" data-k="recovery" aria-pressed="false">Recovery</button>
+            </div>
+            <ol class="k-adim" aria-live="polite"><li></li><li></li><li></li></ol>
+            <p class="k-not">Sorun ekran, pil ya da anakart gibi bir donanım arızasıysa yazılım bunu çözmez. Baktığımızda bunu size açıkça söyleriz.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Kurulum aracı -->
+      <section class="section vt" id="arac">
+        <div class="bas orta"><h2 class="title">Tek program, <em>telefonun bütün bakımı.</em></h2>
+          <p class="alt">FMKOS Kurulum Aracı desteklediğimiz altı modelin hepsiyle çalışır. Bu programın gerçek penceresi; bir düğmesine dokunun, ne yaptığını okuyun.</p></div>
+        <div class="arac" data-arac>
+          <div class="gercek-pen"><img src="img/ekran/arac-ana.webp" alt="FMKOS Kurulum Aracı ana penceresi" loading="lazy">
+            <button type="button" data-a="0" aria-label="Uzaktan Bağlan" style="left:83.18%;top:7.67%;width:14.50%;height:5.46%"></button>
+            <button type="button" data-a="1" aria-label="Kurulumu başlat" style="left:35.29%;top:45.18%;width:29.01%;height:7.27%"></button>
+            <button type="button" data-a="2" aria-label="Hızlı güncelle" style="left:66.22%;top:45.18%;width:29.01%;height:7.27%"></button>
+            <button type="button" data-a="3" aria-label="Güncelleme denetle" style="left:79.90%;top:26.76%;width:15.33%;height:5.00%"></button>
+            <button type="button" data-a="4" aria-label="Telefonu yedekle" style="left:33.78%;top:75.07%;width:18.61%;height:6.14%"></button>
+            <button type="button" data-a="5" aria-label="Orijinal ROM'a dön" style="left:33.78%;top:89.17%;width:18.61%;height:6.14%"></button>
+            <button type="button" data-a="6" aria-label="Cihaz testi" style="left:55.82%;top:89.17%;width:18.61%;height:6.14%"></button>
+            <button type="button" data-a="7" aria-label="Sürücüler" style="left:77.98%;top:68.03%;width:18.61%;height:6.14%"></button>
+          </div>
+          <div class="a-cip" role="group" aria-label="Kurulum aracı düğmeleri">
+            <button type="button" data-a="0" data-ne="Destek ekibi sizin onayınızla bağlanır. Kurulumu, lisansı ve sorun çözümünü bu düğme üzerinden yaparız.">Uzaktan Bağlan</button>
+            <button type="button" data-a="1" data-ne="Paketi doğrular, sürücüyü ve cihazı denetler, FMKOS'u yazar. Telefondaki veriler silineceği için başlamadan sizden onay ister.">Kurulumu başlat</button>
+            <button type="button" data-a="2" data-ne="Yeni FMKOS sürümünü verilerinizi silmeden yükler. Telefonu baştan kurmanız gerekmez.">Hızlı güncelle</button>
+            <button type="button" data-a="3" data-ne="Telefonunuzdaki sürüme bakar, yenisi çıktıysa söyler.">Güncelleme denetle</button>
+            <button type="button" data-a="4" data-ne="Kuruluma geçmeden önce telefonunuzun yedeğini alır ve yedeği doğrular.">Telefonu yedekle</button>
+            <button type="button" data-a="5" data-ne="Fikrinizi değiştirirseniz ya da bir sorun çıkarsa telefonu Xiaomi'nin orijinal yazılımına döndürür.">Orijinal ROM'a dön</button>
+            <button type="button" data-a="6" data-ne="Telefonun durumunu tek dokunuşla denetler.">Cihaz testi</button>
+            <button type="button" data-a="7" data-ne="ADB ve fastboot sürücülerini tek seferde kurar. İnternette sürücü aramazsınız.">Sürücüler</button>
+          </div>
+          <div class="a-ne" aria-live="polite"><h3></h3><p></p></div>
+        </div>
+      </section>
+
+      <!-- 5. IMEI + topluluk -->
+      <section class="section vt ikili">
+        <article class="imei" id="imei">
+          <h2>Telefonunuz gerçekten kayıtlı mı? <em>Birlikte bakarız.</em></h2>
+          <p>Kurulumdan önce fabrikada yazılan IMEI ile telefonun kullandığı IMEI'yi karşılaştırırız. Denetim yalnızca okur, telefonda hiçbir şey değiştirmez.</p>
+          <div class="im" aria-hidden="true"><div><span>Fabrika kaydı</span><b>86•••• •••• 4172</b></div><div><span>Kullanılan</span><b>86•••• •••• 4172</b></div><i><svg class="ic"><use href="#i-check"/></svg>Aynı</i></div>
+          <p class="k-not">Fark çıkarsa kurulumdan önce size söyleriz. Kayıt durumunu e-Devlet IMEI sorgusundan da doğrulayabilirsiniz.</p>
+        </article>
+        <article class="topluluk" id="topluluk">
+          <h2>Kurulum bitince <em>yalnız kalmazsınız.</em></h2>
+          <p>Bir şey takıldığında toplulukta aynı telefonu kullananlar, destekte biz varız.</p>
+          <a data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener"><span class="tg-ic"><svg class="ic"><use href="#i-send"/></svg></span><span><b>Telegram topluluğu</b><small>Aynı telefonu kullananlarla konuşun</small></span><svg class="ic ok"><use href="#i-arrow"/></svg></a>
+          <a href="https://miuiforum.tr/" target="_blank" rel="noopener"><img src="img/miuiforum.webp" alt="" width="46" height="46" loading="lazy"><span><b>MIUITR Forum</b><small>Rehberler, çözümler, sürüm konuları</small></span><svg class="ic ok"><use href="#i-arrow"/></svg></a>
+          <a href="https://t.me/fmkosbot" target="_blank" rel="noopener"><span class="tg-ic tur"><svg class="ic"><use href="#i-clock"/></svg></span><span><b>Randevu botu</b><small>Kurulum saatinizi kendiniz seçin</small></span><svg class="ic ok"><use href="#i-arrow"/></svg></a>
+        </article>
+      </section>
+    </div>
+    </div>
+
     <section class="section" id="cihazlar">
       <div class="bas"><p class="eyebrow">Cihazlar</p><h2 class="title">Hangi telefonu <em>kullanıyorsunuz?</em></h2>
         <p class="alt">Her cihazın ROM'u ayrıdır. Telefonunuzu seçin, kayıt formu hazır gelsin.</p></div>
@@ -173,27 +303,6 @@
           <div class="d-alt"><span class="ver" data-version="madrid">OS4.0.8.0.FMK</span><span class="durum">Çıktı</span></div>
           <button class="btn primary block" type="button" data-auth="register" data-device="madrid">Bu cihazla başla</button>
         </article>
-      </div>
-    </section>
-
-    <section class="section" id="ozellikler">
-      <div class="bas"><p class="eyebrow">Özellikler</p><h2 class="title">Her gün <em>fark edeceğiniz</em> yenilikler</h2></div>
-      <div class="bento">
-        <article class="b-genis b-ada">
-          <div><h3>Süper Ada</h3><p>Mesajlar, aramalar ve bildirimler ekranın üstündeki adada daha zengin görünür.</p></div>
-          <div class="ada-ornek" aria-hidden="true">
-            <div class="ada"><span class="ada-ic"><svg class="ic"><use href="#i-send"/></svg></span><span><b>Ayşe</b><small>Akşam geliyor musun?</small></span><i>şimdi</i></div>
-            <div class="ada kucuk"><i class="dot"></i><b>Arama</b><span>02:14</span></div>
-          </div>
-        </article>
-        <article class="b-genis b-arka">
-          <div><h3>Arka ekran</h3><p>17 Pro serisinin arka ekranında saat, adım sayacı, gelen arama ve oyun. Kendinize göre seçersiniz.</p></div>
-          <img src="img/promax.webp" alt="" width="480" height="1100" loading="lazy" decoding="async">
-        </article>
-        <article><span class="f-ic"><svg class="ic"><use href="#i-lang"/></svg></span><h3>Tam Türkçe</h3><p>Sistem ve uygulamalar baştan sona Türkçe.</p></article>
-        <article><span class="f-ic"><svg class="ic"><use href="#i-apps"/></svg></span><h3>Global uygulamalar</h3><p>Uygulamalar ve bölge ayarları Türkiye'ye hazır.</p></article>
-        <article><span class="f-ic"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>Güncelleme denetimi</h3><p>Telefonu bağlayın, panel yeni sürüm varsa söylesin.</p></article>
-        <article><span class="f-ic"><svg class="ic"><use href="#i-backup"/></svg></span><h3>Yedekleme ve kurtarma</h3><p>Kurulum aracında yedek alma ve stoğa dönüş seçeneği.</p></article>
       </div>
     </section>
 
@@ -246,6 +355,7 @@
       <div>
         <div class="hello-row"><h1 id="pHello">Hoş geldiniz</h1><span class="status" id="pStatus"></span></div>
         <p class="muted" id="pEmail"></p>
+        <div class="siradaki"><small>Sıradaki adım</small><b id="pSiradaki"></b><button class="btn primary lg" type="button" id="pSiradakiBtn"><span></span><svg class="ic"><use href="#i-arrow"/></svg></button></div>
         <a class="prime-chip" id="pPrimeTag" target="_blank" rel="noopener" title="Telegram grubunda FMKOS Prime Üye etiketinizi alın" hidden>★ Prime Üye etiketini al</a>
       </div>
     </section>
@@ -256,6 +366,16 @@
       <li data-adim="odeme"><i></i><b>Ödeme ve onay</b></li>
       <li data-adim="kurulum"><i></i><b>İndirme ve kurulum</b></li>
     </ol>
+
+    <nav class="merak" aria-label="Merak ettikleriniz">
+      <b>Aklınıza takılana dokunun, cevabını gösterelim.</b>
+      <button type="button" data-in="ozellikler">Telefonumda ne değişecek?</button>
+      <button type="button" data-in="destek">Bağlanınca ne yapıyorsunuz?</button>
+      <button type="button" data-in="kurtarma">Telefonum açılmazsa?</button>
+      <button type="button" data-in="arac">Güncelleme ve yedek nasıl?</button>
+      <button type="button" data-in="imei">Telefonum kayıtlı mı?</button>
+      <button type="button" data-in="topluluk">Sonra kime sorarım?</button>
+    </nav>
 
     <div class="notice" id="pPending" hidden>
       <svg class="ic"><use href="#i-clock"/></svg>
@@ -276,6 +396,18 @@
       <p class="serial-hint warn" id="pSerialMobile" hidden>Bu adım için panelinize bilgisayardan (Chrome veya Edge) giriş yapın.</p>
     </section>
 
+    <section class="icinde" id="pIcinde" hidden>
+      <h2>Yalnızca bir dosya almıyorsunuz.</h2>
+      <ul>
+        <li><svg class="ic"><use href="#i-check"/></svg>Cihazınıza özel hazırlanmış Türkçe ROM</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Uzaktan yapılan eksiksiz kurulum</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Seri numaranıza bağlı kişisel lisans</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Verileri silmeyen hızlı güncellemeler</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Yedekleme ve kurtarma içeren Kurulum Aracı</li>
+        <li><svg class="ic"><use href="#i-check"/></svg>Kurulumdan sonra da ulaşabildiğiniz destek</li>
+      </ul>
+    </section>
+
     <section class="pay" id="pPay" hidden>
       <div class="pay-head">
         <span class="pay-badge"><svg class="ic"><use href="#i-key"/></svg></span>
@@ -285,6 +417,12 @@
         <div class="pay-item"><small>ROM</small><b id="payRom"></b><span id="payRomVer"></span></div>
         <div class="pay-item amount" id="payAmountWrap"><small>Ödenecek tutar</small><b id="payAmount"></b><span id="payRate"></span></div>
       </div>
+      <ul class="guvence" aria-label="Ödemeden önce bilin">
+        <li><svg class="ic"><use href="#i-send"/></svg><span><b>Önce konuşun</b>Ödeme yapmadan sorularınızı Telegram'dan bize sorabilirsiniz.</span></li>
+        <li><svg class="ic"><use href="#i-lock"/></svg><span><b>Kart bilgisi yok</b>Yalnızca Havale/EFT. Kart numarası ya da şifre istemeyiz.</span></li>
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>Durumu buradan izleyin</b>Onaylandığında lisansınız ve dosyalarınız bu sayfada açılır.</span></li>
+      </ul>
+      <p class="pay-durum" id="payKapali" hidden>Bu telefon için satışlar şu an durduruldu. Yeniden açıldığında paketler burada görünür.</p>
       <div class="pay-paket" id="payPaket" hidden>
         <b>Hangi sürümü satın alıyorsunuz?</b>
         <p class="paket-not">Seçiminizi “Ödemeyi yaptım” demeden önce istediğiniz zaman değiştirebilirsiniz.</p>
@@ -306,7 +444,7 @@
     </section>
 
     <div class="cards">
-      <article class="card wide prime-card">
+      <article class="card wide prime-card" id="pIndir">
         <div class="prime-head">
           <span class="prime-tag">★ PRIME</span>
           <h2 id="pPrimeTitle">FMKOS Prime İndirmeler</h2>
@@ -381,7 +519,7 @@
         <span class="tg-ic"><svg class="ic"><use href="#i-send"/></svg></span>
         <span><b>Telegram Destek</b><small>Kurulum saati ve sorularınız için yazın</small></span>
       </a>
-      <a class="dl brand" id="pForum" href="https://miuitrforum.github.io/" target="_blank" rel="noopener">
+      <a class="dl brand" id="pForum" href="https://miuiforum.tr/" target="_blank" rel="noopener">
         <img src="img/miuiforum.webp" alt="" width="46" height="46" loading="lazy">
         <span><b>MIUI Forum</b><small>Topluluk, rehberler ve duyurular</small></span>
       </a>
@@ -399,6 +537,7 @@
         </div>
       </details>
     </section>
+    <div id="vitrinPanel"></div>
   </main>
 
   <footer class="footer">
@@ -406,7 +545,7 @@
       <div class="brand"><img class="logo" src="img/logo.webp" alt="" width="32" height="32"><img class="brand-title" src="img/baslik.webp" alt="FMKOS Prime" width="147" height="20"></div>
       <nav aria-label="Alt menü">
         <button type="button" data-go="cihazlar">Cihazlar</button><button type="button" data-go="kurulum">Nasıl çalışır?</button><button type="button" data-go="sss">Sorular</button><a href="yenilikler.html">Yenilikler</a>
-        <a data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener">Telegram</a><a href="https://miuitrforum.github.io/" target="_blank" rel="noopener">Forum</a>
+        <a data-telegram href="https://t.me/xioami17promax" target="_blank" rel="noopener">Telegram</a><a href="https://miuiforum.tr/" target="_blank" rel="noopener">Forum</a>
       </nav>
     </div>
     <p>FMKOS bağımsız bir ROM projesidir, Xiaomi ile bağlantısı yoktur. Ürün adları ve cihaz görselleri sahiplerine aittir.</p>

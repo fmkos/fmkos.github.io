@@ -48,7 +48,7 @@
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
     var pub = { version: 'OS3.0.570.0.FMK', secenek: { popsicle: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }], pandora: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
-      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK' },
+      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK', hongkong: 'OS4.0.8.0.FMK', madrid: 'OS4.0.8.0.FMK' },
       price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
     var answers = {
       apiPublic: function () { return { ok: true, data: pub }; },
@@ -304,6 +304,8 @@
     $('landing').hidden = isPanel;
     $('panel').hidden = !isPanel;
     $('navLinks').hidden = isPanel;
+    // Vitrin tek kopyadır; hangi görünüm açıksa oraya taşınır.
+    $(isPanel ? 'vitrinPanel' : 'vitrinSite').appendChild($('vitrin'));
     $('navLogin').hidden = isPanel;
     $('navLogin').textContent = state.loggedIn ? 'Panelim' : 'Giriş Yap';
     $('navLogout').hidden = !state.loggedIn;
@@ -327,6 +329,7 @@
     $('pEmail').textContent = p.email;
     renderDevicePhoto(p.device);
     renderSteps(p);
+    renderNext(p);
     $('pStatus').textContent = p.status;
     $('pStatus').className = 'status' + (p.active ? ' on' : '');
     $('pPending').hidden = p.active;
@@ -385,6 +388,21 @@
     });
   }
 
+  /** Karşılamadaki tek büyük düğme: müşterinin şimdi yapması gereken iş. */
+  function nextStep(p) {
+    if (isLicensed(p)) return { text: 'Dosyalarınızı indirin, kurulum saatinizi alın.', label: 'İndirmelere git', target: 'pIndir' };
+    if (p.needSerial && HAS_USB) return { text: 'Seri numaranızı ekleyin, lisansınız ona bağlansın.', label: 'Seri numarası ekle', target: 'pSerialNeed' };
+    if (p.payment && p.needSerial) return { text: "Ödemenizi buradan yapın, seri numaranızı sonra bilgisayardan ekleyin.", label: "Ödeme bilgilerini gör", target: "pPay" };
+    if (p.payment) return { text: 'Ödemenizi yapın, gerisini biz halledelim.', label: 'Ödeme bilgilerini gör', target: 'pPay' };
+    return { text: 'Kaydınızı inceliyoruz. Bu sırada FMKOS\'u keşfedin.', label: 'Özelliklere bak', target: 'ozellikler' };
+  }
+  function renderNext(p) {
+    var next = nextStep(p);
+    $('pSiradaki').textContent = next.text;
+    $('pSiradakiBtn').firstElementChild.textContent = next.label;
+    $('pSiradakiBtn').onclick = function () { goTo(next.target); };
+  }
+
   /** Ücretsiz Lite: kayıtlı her üye kendi cihazının ROM'unu ve kurulum aracını görür. */
   var LITE = {
     tool: 'https://drive.google.com/file/d/15yqXaie0Xgpqfm1FXRYSFslWW9eHFKeq/view',
@@ -417,6 +435,7 @@
   function renderPayment(p) {
     var pay = p.payment;
     $('pPay').hidden = !pay;
+    $('pIcinde').hidden = !pay;
     if (!pay) return;
     // Ödeme kutusu görünürken genel "onay bekliyor" uyarısı tekrar olmasın.
     $('pPending').hidden = true;
@@ -445,7 +464,8 @@
 
   /** OS3 ve OS4'ü ayrı satılan telefonlarda paket seçimi; fiyatlar sunucudan gelir. */
   function renderPackages(list, chosen) {
-    $('payPaket').hidden = !list;
+    $('payPaket').hidden = !list || !list.length;
+    $('payKapali').hidden = !list || !!list.length;
     $('paySecimMsg').hidden = true;
     $('paySecenek').innerHTML = (list || []).map(function (o) {
       return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === chosen) + '"><b>' +
@@ -619,6 +639,20 @@
     try { localStorage.setItem(ANNOUNCE_KEY, $('announceText').textContent); } catch (e) { /* depolama kapalı */ }
   }
 
+  /** Satışı durdurulan cihaz sunucunun sürüm listesinde yer almaz; kartı ve kayıt seçeneği kapanır. */
+  function applySales(versions) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-device-card]'), function (card) {
+      var isOpen = !!versions[card.dataset.deviceCard], button = card.querySelector('[data-auth]');
+      card.classList.toggle('kapali', !isOpen);
+      button.disabled = !isOpen;
+      button.textContent = isOpen ? 'Bu cihazla başla' : 'Satış durduruldu';
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=regDevice]'), function (radio) {
+      radio.disabled = !versions[radio.value];
+      if (radio.disabled) radio.checked = false;
+    });
+  }
+
   function applyPublic(info) {
     if (info.version) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-version]'), function (el) {
@@ -630,6 +664,7 @@
       });
     }
     if (info.secenek) state.secenek = info.secenek;
+    if (info.versions) applySales(info.versions);
     renderRegPackages();
     var telegram = info.telegram || DEFAULT_TELEGRAM;
     Array.prototype.forEach.call(document.querySelectorAll('[data-telegram]'), function (el) {
