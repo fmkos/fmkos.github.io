@@ -177,3 +177,7 @@
   .siradaki b{font-size:20px}.siradaki .btn{position:relative;width:100%}
   .icinde{padding:26px 20px}.icinde ul{grid-template-columns:1fr;gap:12px}
 }
+
+/* ---- duyuru düğmesi ---- */
+.an-git{flex:none;min-height:36px;padding:0 15px;border-radius:99px;background:var(--orange2);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;transition:background .2s}
+.an-git:hover{background:var(--amber)}

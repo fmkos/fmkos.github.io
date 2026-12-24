@@ -672,7 +672,11 @@
     });
     // Duyuru: baştaki/sondaki ünlemler ayıklanır. Kapatılan duyuru, metni değişene kadar tekrar çıkmaz.
     var text = String(info.announcement || '').replace(/^[!\s]+|[!\s]+$/g, '');
-    $('announceText').textContent = text;
+    var link = text.match(/^(.*\S)\s*\[([^\[\]>]+)>\s*([a-z]+)\s*\]$/);
+    $('announceText').textContent = link ? link[1] : text;
+    $('announceGo').hidden = !link;
+    $('announceGo').textContent = link ? link[2].trim() : '';
+    $('announceGo').dataset.in = link ? link[3] : '';
     $('announce').hidden = !text || closedAnnouncement() === text;
   }
 
