@@ -17,7 +17,7 @@
   T.row = row; T.card = card;
 
   /* ---------- kişiler, arama ---------- */
-  var PEOPLE = [{ name: 'Ayşe', no: '0532 010 45 67', color: 0 }, { name: 'Mehmet', no: '0533 010 12 34', color: 1 }, { name: 'Zeynep', no: '0535 010 22 11', color: 3 }, { name: 'Annem', no: '0536 010 33 55', color: 4 }, { name: 'Ev', no: '0212 010 98 76', color: 2 }];
+  var PEOPLE = [{ name: 'Babam', no: '0532 010 45 67', color: 0 }, { name: 'Mehmet', no: '0533 010 12 34', color: 1 }, { name: 'Zeynep', no: '0535 010 22 11', color: 3 }, { name: 'Annem', no: '0536 010 33 55', color: 4 }, { name: 'Ev', no: '0212 010 98 76', color: 2 }];
   var calls = [{ p: PEOPLE[0], when: 'bugün' }, { p: PEOPLE[1], when: 'dün' }, { p: PEOPLE[4], when: 'Pazartesi' }];
   var call = null;
 
@@ -123,7 +123,7 @@
   /* ---------- mesajlar ---------- */
   var ANSWERS = ['Harika, görüşürüz!', 'Tamamdır 👍', 'Süper, haber bekliyorum.', 'Çok sevindim!'];
   var threads = {
-    'Ayşe': { p: PEOPLE[0], when: '14:20', list: [[0, 'Selam! Telefonu değiştirdin mi?'], [1, 'Hayır, aynı telefon. FMKOS kurdum.'], [0, 'Akşam yemeğe geliyor musun?']] },
+    'Babam': { p: PEOPLE[0], when: '14:20', list: [[0, 'Selam! Telefonu değiştirdin mi?'], [1, 'Hayır, aynı telefon. FMKOS kurdum.'], [0, 'Akşam yemeğe geliyor musun?']] },
     'Mehmet': { p: PEOPLE[1], when: '12:05', list: [[0, 'Fotoğrafları gönderdim, çok güzel olmuş.']] },
     'Zeynep': { p: PEOPLE[2], when: 'Dün', list: [[0, 'Yarın saat kaçta buluşuyoruz?']] },
     'Annem': { p: PEOPLE[3], when: 'Pzt', list: [[0, 'Eve gelince ara canım.']] }

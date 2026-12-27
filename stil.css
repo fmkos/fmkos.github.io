@@ -620,3 +620,47 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* ---- aydınlık tema (12-27): kullanıcı seçer, seçimi tarayıcıda kalır ---- */
+:root[data-tema=acik]{
+  --bg:#f4f6fb; --card:#ffffff; --card2:#f7f9fc; --line:#e1e6ef; --line2:#cfd7e4;
+  --text:#121826; --muted:#4a5568; --dim:#5f6b7f;
+  --blue:#0a74d1; --blue2:#0a6cc2; --silver:#3b4556;
+  --orange:#e85d00; --orange2:#f07a10; --amber:#c97a00; --ink:#1c0a00;
+  --ok:#0f9465; --warn:#a86200; --err:#c8283f; --gir:#ffffff; color-scheme:light
+}
+:root[data-tema=acik] body{background-image:radial-gradient(900px 620px at 100% -60px,rgba(255,105,0,.10),transparent 62%),radial-gradient(820px 680px at -8% 240px,rgba(30,155,255,.08),transparent 62%)}
+:root[data-tema=acik] .announce{background:radial-gradient(520px 90px at 50% 0,rgba(255,105,0,.14),transparent 75%),#fff7ef}
+:root[data-tema=acik] .nav{background:rgba(255,255,255,.92)}
+:root[data-tema=acik] .brand:not(.dl){background:#0b111c;padding:5px 14px 5px 6px;border-radius:99px}
+:root[data-tema=acik] .an-kapat:hover,:root[data-tema=acik] .nav-links>*:hover,:root[data-tema=acik] .kapat:hover{background:rgba(15,23,42,.06)}
+:root[data-tema=acik] .btn.ghost{background:#fff}
+:root[data-tema=acik] .btn.ghost:hover{background:#eef2f8}
+:root[data-tema=acik] .acilir,:root[data-tema=acik] .pay-item,:root[data-tema=acik] .upd-status{background:#fff}
+:root[data-tema=acik] .msg,:root[data-tema=acik] .pay-durum{color:#a3142a;background:#fdecee}
+:root[data-tema=acik] .msg.ok,:root[data-tema=acik] .pay-durum.ok,:root[data-tema=acik] .upd-status.ok{color:#0a6b49;background:#e7f7f0}
+:root[data-tema=acik] .auth,:root[data-tema=acik] .toast{box-shadow:0 20px 50px rgba(15,23,42,.18)}
+:root[data-tema=acik] .loader{background:rgba(244,246,251,.7)}
+:root[data-tema=acik] .d-foto img,:root[data-tema=acik] .b-arka>img{filter:drop-shadow(0 14px 22px rgba(15,23,42,.22))}
+:root[data-tema=acik] .logo{box-shadow:none}
+@media (max-width:1099px){:root[data-tema=acik] .nav-links.acik{background:#fff;box-shadow:0 24px 40px rgba(15,23,42,.14)}}
+.tema-btn{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);color:var(--text)}
+.tema-btn:hover{background:rgba(127,127,127,.12)}
+.tema-btn .gunes{display:none}
+:root[data-tema=acik] .tema-btn .gunes{display:block}
+:root[data-tema=acik] .tema-btn .ay{display:none}
+:root[data-tema=acik] .guven{background:#fff}
+:root[data-tema=acik] .float{background:rgba(255,255,255,.95);box-shadow:0 12px 30px rgba(15,23,42,.16)}
+:root[data-tema=acik] .ada{color:#fff}
+:root[data-tema=acik] .ada b{color:#fff}
+:root[data-tema=acik] .perde{background:rgba(15,23,42,.45)}
+@media (max-width:480px){
+  .nav{gap:8px}
+  .nav .brand-title{height:17px}
+  .nav-actions{gap:6px}
+  .tema-btn,.menu-btn{width:40px;height:40px}
+  :root[data-tema=acik] .nav .brand{padding:4px 10px 4px 4px}
+}
+:root[data-tema=acik] .bant{--text:#f1f5fc;--muted:#a3b1c7;--dim:#8593ab;--silver:#d3dbe8;--blue:#1e9bff;--blue2:#5cc0ff;--orange2:#ff922b;--amber:#ffb347;--ok:#35d39a;--card:#0b111c;--card2:#101828;--line:#1a2538;--line2:#27364f;color:var(--text)}
+.nav>.brand,.nav .brand-title{flex:none}
+:root[data-tema=acik] .panel-head{--text:#f1f5fc;--muted:#a3b1c7;--dim:#8593ab;--silver:#d3dbe8;--blue:#1e9bff;--blue2:#5cc0ff;--orange2:#ff922b;--amber:#ffb347;--ok:#35d39a;--card:#0b111c;--card2:#101828;--line:#1a2538;--line2:#27364f;color:var(--text)}

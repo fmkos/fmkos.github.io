@@ -58,6 +58,10 @@
           : { ok: false, error: 'Kod hatalı veya süresi dolmuş.' };
       },
       apiRegister: function () { return { ok: true, data: { status: 'Beklemede' } }; },
+      apiPasswordLogin: function () {
+        return args[1] === 'demo1234' ? { ok: true, data: { token: 'demo' } } : { ok: false, error: 'E-posta veya şifre hatalı.' };
+      },
+      apiSetPassword: function () { return { ok: true, data: { saved: true } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
       apiSelectPackage: function () { state.demoPaket = args[1]; return answers.apiPanel(); },
       apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
@@ -238,10 +242,21 @@
     }, 1000);
   }
 
-  function requestCode() {
+  function passLogin(email, pass) {
+    busy(true);
+    call('apiPasswordLogin', [email, pass]).then(function (data) {
+      store('set', data.token);
+      $('loginPass').value = '';
+      return loadPanel(data.token);
+    }).catch(function (err) { busy(false); showMsg(err.message); });
+  }
+
+  function requestCode(kodIste) {
     var email = $('loginEmail').value.trim().toLowerCase();
     if (!validEmail(email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('loginEmail').focus(); return; }
-    busy(true);
+    var pass = $('loginPass').value;
+    if (pass && kodIste !== true) { passLogin(email, pass); return; }
+
     call('apiRequestCode', [email]).then(function () {
       state.email = email;
       $('codeEmail').textContent = email;
@@ -323,7 +338,19 @@
     window.scrollTo(0, 0);
   }
 
+  function savePassword() {
+    var pw = $('pPassInput').value;
+    if (pw.length < 8 || !/\d/.test(pw) || !/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(pw)) { toast('Şifre en az 8 karakter olmalı, harf ve rakam içermeli.'); return; }
+    $('pPassBtn').disabled = true;
+    call('apiSetPassword', [store('get'), pw]).then(function () {
+      $('pPassInput').value = '';
+      $('pPassDurum').textContent = 'Şifreniz kayıtlı. Sonraki girişlerde e-posta ve şifrenizle girebilirsiniz.';
+      toast('Şifreniz kaydedildi.');
+    }).catch(function (err) { toast(err.message); }).then(function () { $('pPassBtn').disabled = false; });
+  }
+
   function renderPanel(p) {
+    if (p && p.hasPassword) $('pPassDurum').textContent = 'Şifreniz kayıtlı. İsterseniz yenisini yazıp değiştirebilirsiniz.';
     var firstName = String(p.name || '').split(' ')[0];
     $('pHello').textContent = firstName ? 'Hoş geldiniz, ' + firstName : 'Hoş geldiniz';
     $('pEmail').textContent = p.email;
@@ -735,10 +762,17 @@
     });
 
     $('formEmail').addEventListener('submit', function (e) { e.preventDefault(); requestCode(); });
+    $('loginPass').addEventListener('input', function () { $('loginBtn').textContent = this.value ? 'Giriş yap' : 'Kod gönder'; });
+    $('pPassBtn').addEventListener('click', savePassword);
+    $('temaBtn').addEventListener('click', function () {
+      var acik = document.documentElement.getAttribute('data-tema') !== 'acik';
+      if (acik) document.documentElement.setAttribute('data-tema', 'acik'); else document.documentElement.removeAttribute('data-tema');
+      try { localStorage.setItem('fmkos_tema', acik ? 'acik' : 'koyu'); } catch (e) { /* depolama kapalı */ }
+    });
     $('formCode').addEventListener('submit', function (e) { e.preventDefault(); submitCode(); });
     $('formRegister').addEventListener('submit', function (e) { e.preventDefault(); submitRegister(); });
     $('changeEmail').addEventListener('click', function () { state.email = ''; showPane('formEmail'); $('loginEmail').focus(); });
-    $('resend').addEventListener('click', function () { $('loginEmail').value = state.email || $('loginEmail').value; requestCode(); });
+    $('resend').addEventListener('click', function () { $('loginEmail').value = state.email || $('loginEmail').value; requestCode(true); });
     $('navLogout').addEventListener('click', logout);
     $('announceClose').addEventListener('click', closeAnnouncement);
     $('pCopy').addEventListener('click', copyLicense);
