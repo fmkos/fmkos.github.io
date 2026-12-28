@@ -927,6 +927,9 @@
   function baseVer(v) { return String(v || '').replace(/[\s-]*r\s*\d+\s*$/i, '').trim().toUpperCase(); }
   function verName(v, no) { return updEsc(v) + (no ? ' R' + no : ''); }
 
+  /** FMKOS sürüm adı mı? "...FMK", "OS4.1.5.7.TR" ya da soneksiz "OS3.95.27.23". Stok Xiaomi adı bölge koduyla biter (.WBLCNXM). */
+  function isFmkos(v) { return /^OS\d+(\.\d+)+(\.(FMK|TR))?$/i.test(String(v || '').trim()); }
+
   /** "OS4.0.57.0.FMK" -> "OS4". */
   function osLine(v) {
     var m = String(v || '').match(/OS\s*(\d+)/i);
@@ -970,7 +973,7 @@
   var TOOL_KEY = 'fmk_arac_surum';
   function readToolVersion() {
     try {
-      var m = location.hash.match(/^#surum=(OS\d+(?:\.\d+)+\.(?:FMK|TR))&no=(\d{1,6})&cihaz=([a-z]{3,20})$/);
+      var m = location.hash.match(/^#surum=(OS\d+(?:\.\d+)+(?:\.(?:FMK|TR))?)&no=(\d{1,6})&cihaz=([a-z]{3,20})$/);
       if (m) {
         sessionStorage.setItem(TOOL_KEY, JSON.stringify({ ver: m[1], no: Number(m[2]), line: osLine(m[1]), dev: m[3] }));
         history.replaceState(null, '', location.pathname + location.search);
@@ -1026,7 +1029,7 @@
     var u = state.update || {};
     var phone = 'Telefonunuzdaki sürüm: <b>' + (ph.ver ? verName(ph.ver, ph.no) : 'okunamadı') + '</b>';
     if (!ph.ver) return updShow(phone + '<br>Kabloyu çıkarıp takın ve tekrar deneyin; olmazsa destek ile iletişime geçin.', 'warn');
-    if (!/\.(FMK|TR)$/i.test(ph.ver)) return updShow(phone + '<br>Bu telefonda FMKOS yüklü değil. Kurulum için tam ROM paketini kullanın.', 'warn');
+    if (!isFmkos(ph.ver)) return updShow(phone + '<br>Bu telefonda FMKOS yüklü değil. Kurulum için tam ROM paketini kullanın.', 'warn');
     if (/^OS3\.0\.55\./.test(ph.ver)) return updShow(phone + '<br>Telefonda FMKOS Lite yüklü. Güncelleme denetimi Prime sürümler içindir.', 'warn');
     if (UPD_DEVICES[ph.dev] && u.code && ph.dev !== u.code) {
       return updShow('Bağlı telefon <b>' + UPD_DEVICES[ph.dev] + '</b>, hesabınız ise <b>' + updEsc(u.device || u.code) + '</b> için kayıtlı. Yanlış paket inmemesi için güncelleme gösterilmedi.', 'warn');
@@ -1056,7 +1059,7 @@
       .then(function (r) { return r.json(); })
       .catch(function () { return null; }) // araç kapalı ya da eski sürüm
       .then(function (d) {
-        if (d && d.ok && /^OS\d+(\.\d+)+\.[A-Z]+$/.test(d.surum) && /^[a-z]{3,20}$/.test(d.cihaz)) {
+        if (d && d.ok && /^OS\d+(\.\d+)+(\.[A-Z]+)?$/.test(d.surum) && /^[a-z]{3,20}$/.test(d.cihaz)) {
           return { ver: d.surum, no: Number(d.no) || 0, line: osLine(d.surum), dev: d.cihaz };
         }
         if (stopped()) return null;
