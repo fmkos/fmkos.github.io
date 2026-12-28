@@ -12,39 +12,39 @@
   "guncelleme": 4847069170
  },
  "popsicle-OS4": {
-  "surum": "OS4.0.57.0.FMK",
-  "no": 8,
-  "tam": 8365659842,
+  "surum": "OS4.1.5.7.TR",
+  "no": 22,
+  "tam": 9558431106,
   "guncelleme": 0
  },
  "pandora-OS4": {
-  "surum": "OS4.0.57.0.FMK",
-  "no": 3,
-  "tam": 8363856994,
+  "surum": "OS4.1.5.7.TR",
+  "no": 16,
+  "tam": 9549675442,
   "guncelleme": 0
  },
  "nezha-OS4": {
-  "surum": "OS4.0.57.0.FMK",
-  "no": 9,
-  "tam": 9167281244,
+  "surum": "OS4.1.5.7.TR",
+  "no": 15,
+  "tam": 9654676242,
   "guncelleme": 0
  },
  "xuanyuan-OS4": {
-  "surum": "OS4.0.57.0.FMK",
-  "no": 9,
-  "tam": 8802662508,
-  "guncelleme": 4118067320
+  "surum": "OS4.1.5.7.TR",
+  "no": 15,
+  "tam": 9394412738,
+  "guncelleme": 0
  },
  "hongkong-OS4": {
-  "surum": "OS4.0.5.0.FMK",
-  "no": 3,
-  "tam": 11105321234,
+  "surum": "OS4.1.5.7.TR",
+  "no": 17,
+  "tam": 11391572642,
   "guncelleme": 0
  },
  "madrid-OS4": {
-  "surum": "OS4.0.5.0.FMK",
-  "no": 3,
-  "tam": 11219346914,
+  "surum": "OS4.1.5.7.TR",
+  "no": 17,
+  "tam": 11508960466,
   "guncelleme": 0
  }
 }

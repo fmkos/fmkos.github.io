@@ -10,8 +10,9 @@
 
   var $ = function (id) { return document.getElementById(id); };
   /** Kayıtta sürüm sorulan telefonlar; sunucu yanıtı gelene kadar bu liste görünür. */
-  var IKI_SURUM = [{ kod: 'OS3', surum: 'HyperOS 3' }, { kod: 'OS4', surum: 'HyperOS 4' }];
-  var SECENEK_ILK = { popsicle: IKI_SURUM, pandora: IKI_SURUM };
+  var ILK_SURUM = [{ kod: 'OS4', surum: 'HyperOS 4' }];
+  var SECENEK_ILK = { popsicle: ILK_SURUM, pandora: ILK_SURUM };
+  var TUM_KODLAR = ['OS3', 'OS4'];
   var state = { email: '', resendTimer: null, toastTimer: null, secenek: SECENEK_ILK, regPaket: '' };
 
   /* ---------- sunucu ---------- */
@@ -47,9 +48,9 @@
   /** Yerel önizleme için sahte sunucu (Google dışında açıldığında). Kod: 123456 */
   function demoServer(name, args) {
     var demoPrice = function (usd) { return { usd: usd, tryText: (Math.ceil(usd * 50.84)).toLocaleString('tr-TR') + ' ₺', rate: 50.84 }; };
-    var pub = { version: 'OS3.9.7.5.FMK', secenek: { popsicle: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }], pandora: [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK' }, { kod: 'OS4', surum: 'OS4.0.58.0.FMK' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
-      versions: { pandora: 'OS3.0.570.0.FMK', popsicle: 'OS3.0.570.0.FMK', nezha: 'OS4.0.57.0.FMK', xuanyuan: 'OS4.0.57.0.FMK', hongkong: 'OS4.0.8.0.FMK', madrid: 'OS4.0.8.0.FMK' },
-      price: demoPrice(30), prices: { pandora: demoPrice(30), popsicle: demoPrice(30), nezha: demoPrice(35), xuanyuan: demoPrice(35) } };
+    var pub = { version: 'OS4.1.5.7.TR', secenek: { popsicle: [{ kod: 'OS4', surum: 'OS4.1.5.7.TR' }], pandora: [{ kod: 'OS4', surum: 'OS4.1.5.7.TR' }] }, telegram: DEFAULT_TELEGRAM, announcement: '',
+      versions: { pandora: 'OS4.1.5.7.TR', popsicle: 'OS4.1.5.7.TR', nezha: 'OS4.1.5.7.TR', xuanyuan: 'OS4.1.5.7.TR', hongkong: 'OS4.1.5.7.TR', madrid: 'OS4.1.5.7.TR' },
+      price: demoPrice(38), prices: {} };
     var answers = {
       apiPublic: function () { return { ok: true, data: pub }; },
       apiRequestCode: function () { return { ok: true, data: { ttl: 600 } }; },
@@ -83,8 +84,8 @@
           latestVersion: '', versionProp: 'ro.mi.os.version.incremental', updateUrl: '',
           telegram: pub.telegram, announcement: '',
           payment: /[?&]demoPay=1/.test(location.search) ? { secili: state.demoPaket || '', paketler: /[?&]demoOs4=1/.test(location.search) ?
-            [{ kod: 'OS3', surum: 'OS3.0.570.0.FMK', fiyat: '30 $ · 1.526 ₺' }, { kod: 'OS4', surum: 'OS4.0.57.0.FMK', fiyat: '35 $ · 1.780 ₺' }] : null, iban: 'TR000000000000000000000000',
-            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.526 ₺ (30 $)', amountTry: state.demoPaket === 'OS4' ? '1.780 ₺' : '1.526 ₺', amountUsd: state.demoPaket === 'OS4' ? '35 $' : '30 $', rateNote: '1 $ = 50,84 ₺ (TCMB kuru)', description: 'FMKOS FMK-AB12CD',
+            [{ kod: 'OS4', surum: 'OS4.1.5.7.TR', fiyat: '38 $ · 1.932 ₺' }] : null, iban: 'TR000000000000000000000000',
+            holder: 'Ad Soyad', bank: 'Örnek Bank', amount: '1.932 ₺ (38 $)', amountTry: state.demoPaket === 'OS4' ? '1.932 ₺' : '', amountUsd: state.demoPaket === 'OS4' ? '38 $' : '', rateNote: '1 $ = 50,84 ₺ (TCMB kuru)', description: 'FMKOS FMK-AB12CD',
             code: 'FMK-AB12CD', note: 'Ödemenizi yaptıktan sonra dekontu Telegram üzerinden iletin.' } : null } };
       }
     };
@@ -280,6 +281,21 @@
     });
   }
 
+  /** Satışta tek sürüm varsa kendiliğinden seçilir; satışı kapanan sürüm seçili kalmaz. */
+  function regPackage(code) {
+    var list = state.secenek[code];
+    if (!list) return '';
+    if (list.length === 1) return list[0].kod;
+    return list.some(function (o) { return o.kod === state.regPaket; }) ? state.regPaket : '';
+  }
+
+  /** Listede olmayan sürüm soluk ve tıklanamaz görünür. */
+  function closedPackages(list) {
+    return TUM_KODLAR.filter(function (k) { return !list.some(function (o) { return o.kod === k; }); }).map(function (k) {
+      return '<button type="button" disabled><b>' + k + '</b><small>Geçici olarak satışta değil</small></button>';
+    }).join('');
+  }
+
   function submitRegister() {
     var device = document.querySelector('input[name=regDevice]:checked');
     var form = {
@@ -291,12 +307,12 @@
       serialLater: IS_MOBILE || !$('regSerial').value.trim(),
       contact: $('regContact').value.trim(),
       website: $('regWebsite').value,
-      paket: state.secenek[device ? device.value : ''] ? state.regPaket : ''
+      paket: regPackage(device ? device.value : '')
     };
     if (form.name.length < 3) { showMsg('Lütfen adınızı ve soyadınızı girin.'); $('regName').focus(); return; }
     if (!validEmail(form.email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('regEmail').focus(); return; }
     if (!form.device) { showMsg('Lütfen cihazınızı seçin.'); return; }
-    if (state.secenek[form.device] && !form.paket) { showMsg('Lütfen istediğiniz sürümü seçin: OS3 ya da OS4.'); $('regSurum').scrollIntoView({ block: 'center' }); return; }
+    if (state.secenek[form.device] && !form.paket) { showMsg('Lütfen istediğiniz sürümü seçin.'); $('regSurum').scrollIntoView({ block: 'center' }); return; }
     if (!IS_MOBILE && form.serial && !SERIAL_RE.test(form.serial)) {
       showMsg('Seri numarası geçersiz; yalnızca harf ve rakam olmalı.');
       $('readSerial').focus();
@@ -497,8 +513,8 @@
     $('paySecenek').innerHTML = (list || []).map(function (o) {
       return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === chosen) + '"><b>' +
         escHtml(o.kod) + '</b><small>' + escHtml(o.surum) + '</small><small>' + escHtml(o.fiyat) + '</small></button>';
-    }).join('');
-    Array.prototype.forEach.call($('paySecenek').children, function (b) {
+    }).join('') + (list && list.length ? closedPackages(list) : '');
+    Array.prototype.forEach.call($('paySecenek').querySelectorAll('[data-paket]'), function (b) {
       b.addEventListener('click', function () { choosePackage(b.dataset.paket); });
     });
   }
@@ -651,10 +667,11 @@
     var device = document.querySelector('input[name=regDevice]:checked');
     var list = device && state.secenek[device.value];
     $('regSurum').hidden = !list;
-    $('regSecenek').innerHTML = (list || []).map(function (o) {
-      return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === state.regPaket) + '"><b>' +
+    var chosen = device ? regPackage(device.value) : '';
+    $('regSecenek').innerHTML = list ? list.map(function (o) {
+      return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === chosen) + '"><b>' +
         escHtml(o.kod) + '</b><small>' + escHtml(o.surum) + '</small></button>';
-    }).join('');
+    }).join('') + closedPackages(list) : '';
   }
 
   var ANNOUNCE_KEY = 'fmkos_duyuru_kapali';
@@ -687,7 +704,7 @@
         var own = el.dataset.version && info.versions ? info.versions[el.dataset.version] : '';
         // İki sürümü de satılan telefonun kartında ikisi birden görünür.
         var iki = el.dataset.version && info.secenek && info.secenek[el.dataset.version];
-        el.textContent = iki ? iki.map(function (o) { return o.kod; }).join(' ve ') + ' seçeneği' : own || info.version;
+        el.textContent = !iki ? own || info.version : iki.length === 1 ? iki[0].surum : iki.map(function (o) { return o.kod; }).join(' ve ') + ' seçeneği';
       });
     }
     if (info.secenek) state.secenek = info.secenek;
@@ -953,7 +970,7 @@
   var TOOL_KEY = 'fmk_arac_surum';
   function readToolVersion() {
     try {
-      var m = location.hash.match(/^#surum=(OS\d+(?:\.\d+)+\.FMK)&no=(\d{1,6})&cihaz=([a-z]{3,20})$/);
+      var m = location.hash.match(/^#surum=(OS\d+(?:\.\d+)+\.(?:FMK|TR))&no=(\d{1,6})&cihaz=([a-z]{3,20})$/);
       if (m) {
         sessionStorage.setItem(TOOL_KEY, JSON.stringify({ ver: m[1], no: Number(m[2]), line: osLine(m[1]), dev: m[3] }));
         history.replaceState(null, '', location.pathname + location.search);
@@ -1009,7 +1026,7 @@
     var u = state.update || {};
     var phone = 'Telefonunuzdaki sürüm: <b>' + (ph.ver ? verName(ph.ver, ph.no) : 'okunamadı') + '</b>';
     if (!ph.ver) return updShow(phone + '<br>Kabloyu çıkarıp takın ve tekrar deneyin; olmazsa destek ile iletişime geçin.', 'warn');
-    if (!/\.FMK$/i.test(ph.ver)) return updShow(phone + '<br>Bu telefonda FMKOS yüklü değil. Kurulum için tam ROM paketini kullanın.', 'warn');
+    if (!/\.(FMK|TR)$/i.test(ph.ver)) return updShow(phone + '<br>Bu telefonda FMKOS yüklü değil. Kurulum için tam ROM paketini kullanın.', 'warn');
     if (/^OS3\.0\.55\./.test(ph.ver)) return updShow(phone + '<br>Telefonda FMKOS Lite yüklü. Güncelleme denetimi Prime sürümler içindir.', 'warn');
     if (UPD_DEVICES[ph.dev] && u.code && ph.dev !== u.code) {
       return updShow('Bağlı telefon <b>' + UPD_DEVICES[ph.dev] + '</b>, hesabınız ise <b>' + updEsc(u.device || u.code) + '</b> için kayıtlı. Yanlış paket inmemesi için güncelleme gösterilmedi.', 'warn');
