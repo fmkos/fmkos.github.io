@@ -683,3 +683,12 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .pay-secenek button:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
 .d-indir{margin-top:24px;display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}.d-indir small{color:var(--muted);font-size:14px}
 @media (max-width:720px){.s-grup{grid-template-columns:1fr}.surum{padding:0}.surum summary{padding:16px 44px 16px 18px}.s-ic{padding:0 18px 18px}}
+
+.imei-sonuc{margin-top:12px;overflow-x:auto}
+.imei-sonuc table{width:100%;border-collapse:collapse;font-size:14px}
+.imei-sonuc th,.imei-sonuc td{padding:8px 10px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+.imei-sonuc td.mono{font-family:ui-monospace,Consolas,monospace}
+.imei-sonuc .esit{color:#35d39a}.imei-sonuc .farkli{color:#ff6b6b;font-weight:700}
+.imei-sonuc .bilgi{margin:8px 0 0;color:var(--muted);font-size:13px}
+.upd-status.bad{background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.45);color:#ffb3b3}
+:root[data-tema=acik] .upd-status.bad{color:#a11;background:#fdecec}

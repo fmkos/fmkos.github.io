@@ -64,6 +64,7 @@
       },
       apiSetPassword: function () { return { ok: true, data: { saved: true } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
+      apiImeiReport: function () { return { ok: true, data: { durum: 'TEMIZ', aciklama: 'IMEI değişikliği izi yok. Kaydı e-Devlet IMEI sorgusundan da doğrulayın.' } }; },
       apiSelectPackage: function () { state.demoPaket = args[1]; return answers.apiPanel(); },
       apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
       apiPanel: function () {
@@ -411,6 +412,7 @@
 
     // Güncelleme denetimi yalnızca lisanslı (indirmeye hakkı olan) müşteriye görünür.
     renderUpdate(p);
+    renderImei();
   }
 
   var DEVICE_PHOTO = { pandora: 'pro', popsicle: 'promax', nezha: 'ultra_black', xuanyuan: 'p15ultra', hongkong: 'p18pro', madrid: 'p18promax' };
@@ -1069,6 +1071,88 @@
         if (stopped()) return null;
         return new Promise(function (ok) { setTimeout(ok, TOOL_RETRY_MS); }).then(function () { return stopped() ? null : askTool(stopped); });
       });
+  }
+
+  /* ---------- IMEI denetimi: fabrika IMEI (ro.ril.oem) ile kullanılan IMEI (ro.ril.miui + telefon servisi) ADB ile okunur ---------- */
+  var IMEI_QUERY = 'ro.ril.oem.imei1; echo "|"; getprop ro.ril.oem.imei2; echo "|"; getprop persist.radio.imei1; echo "|"; ' +
+    'getprop persist.radio.imei2; echo "|"; getprop ro.ril.miui.imei0; echo "|"; getprop ro.ril.miui.imei1; echo "|"; ' +
+    'getprop ro.product.model; echo "|"; getprop ro.product.device; echo "|"; service call iphonesubinfo 1 s16 com.android.shell 2>/dev/null';
+  var IMEI_RE = /^\d{15}$/;
+
+  function imeiOf(v) { v = String(v || '').trim(); return IMEI_RE.test(v) ? v : ''; }
+
+  /** "Result: Parcel(... '3.5.6.7...' )" -> 15 haneli IMEI */
+  function apiImeiOf(raw) {
+    var d = (String(raw || '').match(/'([^']*)'/g) || []).join('').replace(/[^0-9]/g, '');
+    var m = d.match(/\d{15}/);
+    return m ? m[0] : '';
+  }
+
+  /** Telefondan okunan ham metin -> sunucuya giden okuma (karar sunucuda verilir). */
+  function parseImei(raw) {
+    var x = String(raw || '').split('|');
+    return {
+      fab1: imeiOf(x[0]) || imeiOf(x[2]), fab2: imeiOf(x[1]) || imeiOf(x[3]),
+      kul1: imeiOf(x[4]), kul2: imeiOf(x[5]), api: apiImeiOf(x.slice(8).join('|')),
+      model: String(x[6] || '').trim().slice(0, 40), kod: String(x[7] || '').trim().slice(0, 20)
+    };
+  }
+
+  function imeiShow(msg, kind) {
+    $('imeiBox').className = 'upd-status upd-bar' + (kind ? ' ' + kind : '');
+    $('imeiStatus').innerHTML = msg;
+  }
+
+  function imeiRow(ad, f, k) {
+    var s = !(f && k) ? '<td>?</td>' : f === k ? '<td class="esit">EŞİT</td>' : '<td class="farkli">FARKLI</td>';
+    return '<tr><td>' + ad + '</td><td class="mono">' + escHtml(f || '-') + '</td><td class="mono">' + escHtml(k || '-') + '</td>' + s + '</tr>';
+  }
+
+  function imeiTable(o) {
+    $('imeiSonuc').innerHTML = '<table><thead><tr><th></th><th>Fabrika kaydı</th><th>Şu an kullanılan</th><th>Sonuç</th></tr></thead><tbody>' +
+      imeiRow('IMEI 1', o.fab1, o.kul1 || o.api) + imeiRow('IMEI 2', o.fab2, o.kul2) + '</tbody></table>' +
+      '<p class="bilgi">' + escHtml(o.model || '-') + (o.kod ? ' (' + escHtml(o.kod) + ')' : '') +
+      ' · Telefonun bildirdiği IMEI 1: <span class="mono">' + escHtml(o.api || '-') + '</span></p>';
+    $('imeiSonuc').hidden = false;
+  }
+
+  var IMEI_KIND = { TEMIZ: 'ok', DEGISTIRILMIS: 'bad', BELIRSIZ: 'warn' };
+  var IMEI_TITLE = { TEMIZ: 'Temiz', DEGISTIRILMIS: 'IMEI değiştirilmiş', BELIRSIZ: 'Belirsiz' };
+
+  function checkImei() {
+    var btn = $('btnImei');
+    $('imeiSonuc').hidden = true;
+    if (!HAS_USB) return imeiShow('Bu cihaz veya tarayıcı telefona bağlanamıyor. Denetimi <b>bilgisayarda Chrome ya da Edge</b> ile yapın.', 'warn');
+    btn.disabled = true;
+    imeiShow('Telefon bağlanıyor… Açılan listeden telefonunuzu seçip <b>Bağlan</b>a basın. Telefonda <b>"USB hata ayıklamaya izin verilsin mi?"</b> çıkarsa <b>İzin ver</b>e dokunun.', 'busy');
+    var okunan = null;
+    import(new URL(ADB_BUNDLE, location.href).href)
+      .then(function (lib) {
+        return lib.readProp(IMEI_QUERY, { bekliyor: function () { imeiShow('Telefon hazırlanıyor, kabloyu çıkarmayın…', 'busy'); } });
+      })
+      .then(function (r) {
+        okunan = parseImei(r && r.value);
+        imeiTable(okunan);
+        imeiShow('Okundu, sonuç kaydediliyor…', 'busy');
+        return call('apiImeiReport', [store('get'), okunan, (r && r.serial) || '']);
+      })
+      .then(function (s) {
+        imeiShow('<b>' + escHtml(IMEI_TITLE[s.durum] || s.durum) + '.</b> ' + escHtml(s.aciklama || ''), IMEI_KIND[s.durum] || 'warn');
+      })
+      .catch(function (err) {
+        var t = (err && err.message) || '';
+        if (okunan) return imeiShow('Telefon okundu ama sonuç kaydedilemedi: ' + escHtml(t) + ' Tekrar deneyin.', 'warn');
+        if (t === 'mesgul') return imeiShow('Telefona bağlanılamadı. Kabloyu çıkarıp takın; adb, Mi Flash, kurulum aracı veya panelin açık olduğu diğer sekmeleri kapatıp tekrar deneyin.', 'warn');
+        if (t === 'izin-bekliyor') return imeiShow('Telefonda izin verilmedi. Ekranı açın, tekrar <b>IMEI denetle</b>ye basın ve <b>İzin ver</b>e dokunun.', 'warn');
+        if ((err && err.name) === 'NotFoundError' || t === 'secilmedi') return imeiShow('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın, sonra tekrar deneyin.', 'warn');
+        imeiShow('Telefon okunamadı. Telefondaki izin penceresini onaylayın; açık bir adb ya da kurulum aracı varsa kapatıp tekrar deneyin.', 'warn');
+      })
+      .then(function () { btn.disabled = false; });
+  }
+
+  function renderImei() {
+    var b = $('btnImei');
+    if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkImei); }
   }
 
   /** Telefonu USB'den okur; telefon meşgulse beklerken araca da sorar. Hangisi önce yanıt verirse o kullanılır. */

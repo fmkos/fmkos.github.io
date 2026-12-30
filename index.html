@@ -21,7 +21,7 @@
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="tema.js?v=62c06e5e"></script>
-  <link rel="stylesheet" href="stil.css?v=649789d5">
+  <link rel="stylesheet" href="stil.css?v=961b77a7">
   <link rel="stylesheet" href="vitrin.css?v=2b889ef0">
   <link rel="stylesheet" href="telefon.css?v=674e33b5">
   <script src="vitrin.js?v=15fcdc09" defer></script>
@@ -29,7 +29,7 @@
   <script src="telefon-uyg.js?v=863cb354" defer></script>
   <script src="telefon-ayar.js?v=0ed47641" defer></script>
   <script src="telefon-tam.js?v=a23e2fa9" defer></script>
-  <script src="app.js?v=dc3e61d7" defer></script>
+  <script src="app.js?v=ee4fa5be" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -390,6 +390,19 @@
       <div><b>Kaydınız onay bekliyor.</b><p>Onaylandığında indirme bağlantılarınız ve lisans kodunuz bu sayfada görünecek. Sayfa kendini yeniler.</p></div>
     </div>
     <div class="notice info" id="pNote" hidden><svg class="ic"><use href="#i-check"/></svg><div><p id="pNoteText"></p></div></div>
+
+    <section class="pay imei" id="pImei">
+      <div class="pay-head">
+        <span class="pay-badge mavi"><svg class="ic"><use href="#i-usb"/></svg></span>
+        <div><h2>IMEI denetimi</h2><p>Telefonunuzun fabrika IMEI kaydı ile şu an kullandığı IMEI'yi karşılaştırır. Telefonda hiçbir şeyi değiştirmez, yalnız okur.</p></div>
+      </div>
+      <div class="upd-status upd-bar" id="imeiBox" aria-live="polite">
+        <span id="imeiStatus">Telefonu kabloyla bağlayın, USB hata ayıklamayı açın ve <b>IMEI denetle</b>ye basın.</span>
+        <span class="upd-actions"><button class="btn primary sm" id="btnImei" type="button"><svg class="ic"><use href="#i-usb"/></svg><span>IMEI denetle</span></button></span>
+      </div>
+      <div class="imei-sonuc" id="imeiSonuc" hidden></div>
+      <p class="serial-hint">Sonuç hesabınıza kaydedilir ve destek ekibimize iletilir. IMEI'si değiştirilmiş telefona ROM kurulmaz.</p>
+    </section>
 
     <section class="pay serial-need" id="pSerialNeed" hidden>
       <div class="pay-head">
