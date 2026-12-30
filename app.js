@@ -64,8 +64,8 @@
       },
       apiSetPassword: function () { return { ok: true, data: { saved: true } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
-      apiImeiReport: function () { return { ok: true, data: { durum: 'TEMIZ', aciklama: 'IMEI fabrika kaydıyla eşit. Cihaz orijinal / server kayıtlı IMEI ile çalışıyor. ROM KURULABİLİR.', kota: { lisansli: true, aylik: 5, ayKalan: 4, ek: 0, kalan: 4 } } }; },
-      apiImeiQuota: function () { return { ok: true, data: { lisansli: true, aylik: 5, ayKalan: 5, ek: 0, kalan: 5 } }; },
+      apiImeiReport: function () { return { ok: true, data: { durum: 'TEMIZ', aciklama: 'IMEI fabrika kaydıyla eşit. Cihaz orijinal / server kayıtlı IMEI ile çalışıyor. ROM KURULABİLİR.', kota: { lisansli: true, donem: 'hafta', aylik: 2, ayKalan: 1, ek: 0, kalan: 1 } } }; },
+      apiImeiQuota: function () { return { ok: true, data: { lisansli: true, donem: 'hafta', aylik: 2, ayKalan: 2, ek: 0, kalan: 2 } }; },
       apiSelectPackage: function () { state.demoPaket = args[1]; return answers.apiPanel(); },
       apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
       apiPanel: function () {
@@ -374,6 +374,7 @@
     var firstName = String(p.name || '').split(' ')[0];
     $('pHello').textContent = firstName ? 'Hoş geldiniz, ' + firstName : 'Hoş geldiniz';
     $('pEmail').textContent = p.email;
+    state.panelAd = p.name || ''; state.panelEposta = p.email || '';
     renderDevicePhoto(p.device);
     renderSteps(p);
     renderNext(p);
@@ -1125,7 +1126,7 @@
     var biten = k.kalan <= 0;
     $('imeiKota').innerHTML = biten
       ? '<b>Sorgu hakkınız kalmadı.</b> Daha fazla sorgu için destekten ek hak satın alın.'
-      : 'Kalan sorgu hakkınız: <b>' + k.kalan + '</b> (bu ay ' + k.ayKalan + '/' + k.aylik + (k.ek ? ' + ' + k.ek + ' ek hak' : '') + ')';
+      : 'Kalan sorgu hakkınız: <b>' + k.kalan + '</b> (bu ' + (k.donem || 'ay') + ' ' + k.ayKalan + '/' + k.aylik + (k.ek ? ' + ' + k.ek + ' ek hak' : '') + ')';
     $('imeiSatin').hidden = !biten && k.kalan > 1;
     $('btnImei').disabled = biten;
   }
@@ -1137,6 +1138,8 @@
   function checkImei() {
     var btn = $('btnImei');
     $('imeiSonuc').hidden = true;
+    $('btnImeiPdf').hidden = true;
+    state.imeiSon = null;
     if (state.imeiKota && state.imeiKota.kalan <= 0) return imeiShow('Sorgu hakkınız kalmadı. Daha fazla sorgu için destekten <b>ek sorgu hakkı satın alın</b>.', 'warn');
     if (!HAS_USB) return imeiShow('Bu cihaz veya tarayıcı telefona bağlanamıyor. Denetimi <b>bilgisayarda Chrome ya da Edge</b> ile yapın.', 'warn');
     btn.disabled = true;
@@ -1150,11 +1153,18 @@
         okunan = parseImei(r && r.value);
         imeiTable(okunan);
         imeiShow('Okundu, sonuç kaydediliyor…', 'busy');
+        okunan.seri = (r && r.serial) || '';
         return call('apiImeiReport', [store('get'), okunan, (r && r.serial) || '']);
       })
       .then(function (s) {
         imeiShow('<b>' + escHtml(IMEI_TITLE[s.durum] || s.durum) + '</b><br>' + escHtml(s.aciklama || '') + (s.hakDusmedi ? '<br>Bu denemeden hak düşmedi.' : ''), IMEI_KIND[s.durum] || 'warn');
         if (s.kota) imeiKotaGoster(s.kota);
+        if (!s.hakDusmedi) {
+          var zaman = new Date();
+          state.imeiSon = { okuma: okunan, durum: s.durum, zaman: zaman, ad: state.panelAd || '', eposta: state.panelEposta || '',
+            no: imeiRaporNo(okunan, zaman) };
+          $('btnImeiPdf').hidden = false;
+        }
       })
       .catch(function (err) {
         var t = (err && err.message) || '';
@@ -1167,11 +1177,81 @@
       .then(function () { btn.disabled = !!(state.imeiKota && state.imeiKota.kalan <= 0); });
   }
 
+  /* ---------- IMEI denetim raporu: yazdırma penceresinden PDF olarak kaydedilir ---------- */
+  var IMEI_RAPOR_SONUC = {
+    TEMIZ: { renk: '#0a7a4f', zemin: '#e6f6ef', baslik: 'IMEI FABRİKA KAYDIYLA EŞLEŞİYOR', alt: 'IMEI değişikliği izine rastlanmadı. Cihaza FMKOS ROM kurulabilir.' },
+    DEGISTIRILMIS: { renk: '#b3261e', zemin: '#fdecea', baslik: 'IMEI FABRİKA KAYDINDAN FARKLI', alt: 'Cihazın kullandığı IMEI, üretimde yazılan IMEI ile aynı değil. Cihaza FMKOS ROM kurulamaz.' },
+    BELIRSIZ: { renk: '#8a5a00', zemin: '#fff4dc', baslik: 'SONUÇ BELİRSİZ', alt: 'Kayıtlar kesin bir sonuç vermedi. ROM kurmadan önce destekle iletişime geçin.' }
+  };
+
+  function imeiRaporNo(o, t) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var iz = String(o.seri || o.fab1 || '').replace(/[^A-Za-z0-9]/g, '').slice(-4).toUpperCase() || '0000';
+    return 'FMK-IMEI-' + t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()) + '-' + pad(t.getHours()) + pad(t.getMinutes()) + pad(t.getSeconds()) + '-' + iz;
+  }
+
+  function imeiRaporHtml(r) {
+    var o = r.okuma, s = IMEI_RAPOR_SONUC[r.durum] || IMEI_RAPOR_SONUC.BELIRSIZ, t = r.zaman;
+    var tarih = t.toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' }) + ' ' + t.toLocaleTimeString('tr-TR');
+    var e = escHtml, d = function (v) { return e(v || '—'); };
+    var es = function (a, b) { return !(a && b) ? '<span class="g">—</span>' : a === b ? '<span class="ok">Eşit</span>' : '<span class="no">Farklı</span>'; };
+    return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>' + e(r.no) + '</title><style>' +
+      '@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font:11pt/1.45 "Segoe UI",Arial,sans-serif;color:#1d2433;margin:0}' +
+      '.ust{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #ff5a1f;padding-bottom:10px}' +
+      '.marka{font-size:22pt;font-weight:800;letter-spacing:.02em}.marka b{color:#ff5a1f}.ust small{display:block;color:#667;font-size:9pt}' +
+      '.no{text-align:right;font-size:9pt;color:#445}.no b{display:block;font:700 11pt Consolas,monospace;color:#1d2433}' +
+      'h1{font-size:15pt;margin:18px 0 4px;text-transform:uppercase;letter-spacing:.04em}.lead{color:#556;margin:0 0 14px;font-size:9.5pt}' +
+      '.sonuc{border:2px solid ' + s.renk + ';background:' + s.zemin + ';border-radius:8px;padding:12px 16px;margin:12px 0 16px}' +
+      '.sonuc b{display:block;color:' + s.renk + ';font-size:14pt;letter-spacing:.03em}.sonuc span{color:#333}' +
+      'h2{font-size:10.5pt;text-transform:uppercase;letter-spacing:.06em;color:#ff5a1f;margin:16px 0 6px;border-bottom:1px solid #e3e6ee;padding-bottom:3px}' +
+      'table{width:100%;border-collapse:collapse}td,th{padding:6px 8px;border:1px solid #dfe3ec;text-align:left;font-size:10pt}th{background:#f3f5f9;font-weight:600;width:34%}' +
+      '.k td,.k th{width:auto}.k thead th{background:#1d2433;color:#fff}.m{font-family:Consolas,monospace;letter-spacing:.03em}' +
+      '.ok{color:#0a7a4f;font-weight:700}.no-{}.no{}span.no{color:#b3261e;font-weight:700}.g{color:#999}' +
+      '.not{font-size:8.5pt;color:#556;border-top:1px solid #e3e6ee;margin-top:18px;padding-top:8px}.not p{margin:3px 0}' +
+      '.imza{display:flex;justify-content:space-between;margin-top:22px;font-size:9pt;color:#445}.imza div{width:45%;border-top:1px solid #99a;padding-top:4px}' +
+      '</style></head><body>' +
+      '<div class="ust"><div><div class="marka">FMK<b>OS</b> Prime</div><small>Cihaz Denetim Hizmeti · fmkos.github.io</small></div>' +
+      '<div class="no">Rapor No<b>' + e(r.no) + '</b>' + e(tarih) + '</div></div>' +
+      '<h1>IMEI Denetim Raporu</h1><p class="lead">Bu rapor, cihazın USB bağlantısıyla doğrudan kendi sistem kayıtlarından okunan bilgilerle otomatik olarak düzenlenmiştir. Cihazda hiçbir değişiklik yapılmamıştır.</p>' +
+      '<div class="sonuc"><b>' + s.baslik + '</b><span>' + e(s.alt) + '</span></div>' +
+      '<h2>Cihaz Bilgileri</h2><table>' +
+      '<tr><th>Model</th><td>' + d(o.model) + '</td></tr><tr><th>Cihaz kod adı</th><td>' + d(o.kod) + '</td></tr>' +
+      '<tr><th>Seri numarası</th><td class="m">' + d(o.seri) + '</td></tr>' +
+      '<tr><th>Denetim tarihi</th><td>' + e(tarih) + '</td></tr></table>' +
+      '<h2>IMEI Karşılaştırması</h2><table class="k"><thead><tr><th></th><th>Fabrika kaydı</th><th>Şu an kullanılan</th><th>Sonuç</th></tr></thead><tbody>' +
+      '<tr><th>IMEI 1</th><td class="m">' + d(o.fab1) + '</td><td class="m">' + d(o.kul1 || o.api) + '</td><td>' + es(o.fab1, o.kul1 || o.api) + '</td></tr>' +
+      '<tr><th>IMEI 2</th><td class="m">' + d(o.fab2) + '</td><td class="m">' + d(o.kul2) + '</td><td>' + es(o.fab2, o.kul2) + '</td></tr></tbody></table>' +
+      '<table style="margin-top:6px"><tr><th>Telefonun bildirdiği IMEI</th><td class="m">' + d(o.api) + '</td></tr></table>' +
+      '<h2>Talep Eden</h2><table><tr><th>Ad Soyad</th><td>' + d(r.ad) + '</td></tr><tr><th>Hesap</th><td>' + d(r.eposta) + '</td></tr></table>' +
+      '<div class="imza"><div>Düzenleyen: FMKOS Prime otomatik denetim sistemi</div><div>Kayıt: Denetim, tarih ve seri numarasıyla FMKOS kayıtlarında saklanır</div></div>' +
+      '<div class="not"><p><b>Yöntem:</b> Fabrika kaydı, cihaz üretiminde yazılan IMEI alanlarından; kullanılan IMEI, cihazın şebekeye bildirdiği alanlardan okunur ve karşılaştırılır.</p>' +
+      '<p><b>Önemli:</b> Bu belge FMKOS tarafından düzenlenen teknik bir denetim raporudur; resmi kurum belgesi değildir. Cihazın BTK kaydını veya yasal durumunu belgelemez. IMEI kayıt durumu için e-Devlet "IMEI Sorgulama" hizmetini kullanın.</p>' +
+      '<p>Rapor, belirtilen tarih ve saatte okunan değerleri yansıtır. Doğrulama için rapor numarası, tarih ve seri numarasıyla FMKOS destek hattına başvurabilirsiniz.</p></div>' +
+      '</body></html>';
+  }
+
+  function imeiPdf() {
+    var r = state.imeiSon;
+    if (!r) return;
+    var f = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    document.body.appendChild(f);
+    var doc = f.contentWindow.document;
+    doc.open(); doc.write(imeiRaporHtml(r)); doc.close();
+    setTimeout(function () {
+      f.contentWindow.focus();
+      f.contentWindow.print(); // "Hedef: PDF olarak kaydet" ile bilgisayara iner
+      setTimeout(function () { f.remove(); }, 1000);
+    }, 300);
+  }
+
   function renderImei() {
     var b = $('btnImei');
     if (b && !b.dataset.bound) {
       b.dataset.bound = '1';
       b.addEventListener('click', checkImei);
+      $('btnImeiPdf').addEventListener('click', imeiPdf);
       // Kart kapalı gelir; "IMEI denetimi" düğmesi açar/kapatır, hak ilk açılışta okunur.
       $('btnImeiAc').addEventListener('click', function () {
         var kart = $('pImei'), ac = kart.hidden;
