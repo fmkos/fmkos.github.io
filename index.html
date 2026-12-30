@@ -21,7 +21,7 @@
   <link rel="preload" href="yazi/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="yazi/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="tema.js?v=62c06e5e"></script>
-  <link rel="stylesheet" href="stil.css?v=642ba7ee">
+  <link rel="stylesheet" href="stil.css?v=649789d5">
   <link rel="stylesheet" href="vitrin.css?v=2b889ef0">
   <link rel="stylesheet" href="telefon.css?v=674e33b5">
   <script src="vitrin.js?v=15fcdc09" defer></script>
@@ -29,7 +29,7 @@
   <script src="telefon-uyg.js?v=863cb354" defer></script>
   <script src="telefon-ayar.js?v=0ed47641" defer></script>
   <script src="telefon-tam.js?v=a23e2fa9" defer></script>
-  <script src="app.js?v=863a6a5d" defer></script>
+  <script src="app.js?v=dc3e61d7" defer></script>
 </head>
 <body>
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -53,6 +53,7 @@
       <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 21V4m0 0 3 3m-3-3L9 7m3 5-3.5-2.5M12 14l3.5-2.5M9.5 9.5 8 10v2.5M15 9.5l1.5.5V13"/><circle cx="12" cy="21" r="1.2"/></symbol>
       <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 1 0-.5 4M20 5v4h-4"/></symbol>
       <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
       <symbol id="i-nfc" viewBox="0 0 24 24"><path d="M6 8.5c1.6 2.200 1.600 4.800 0 7M10 6c2.700 3.600 2.700 8.400 0 12M14 3.500c3.800 5 3.800 12 0 17"/></symbol>
@@ -622,6 +623,12 @@
           <label><input type="radio" name="regDevice" value="xuanyuan"><span><img src="img/p15ultra.webp" alt="" width="496" height="1043" loading="lazy"><b>15 Ultra</b></span></label>
           <label><input type="radio" name="regDevice" value="hongkong"><span><img src="img/p18pro.webp" alt="" width="352" height="907" loading="lazy"><b>18 Pro</b></span></label>
           <label><input type="radio" name="regDevice" value="madrid"><span><img src="img/p18promax.webp" alt="" width="523" height="1071" loading="lazy"><b>18 Pro Max</b></span></label>
+          <label class="diger"><input type="radio" name="regDevice" value="diger"><span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><b>Diğer</b></span></label>
+        </div>
+        <div class="diger-kutu" id="regDigerKutu" hidden>
+          <label for="regModel">Telefon modeliniz</label>
+          <input id="regModel" maxlength="40" autocomplete="off" placeholder="Örn. Xiaomi 14 Ultra" aria-describedby="regModelNot">
+          <p class="serial-hint" id="regModelNot">Modelinizi telefonda <b>Ayarlar → Telefon hakkında</b> sayfasında görebilirsiniz. Uygunluk değerlendirmesinden sonra size dönüş yapılır.</p>
         </div>
         <div class="pay-paket kayit-surum" id="regSurum" hidden>
           <span class="label" id="surumEtiket">İstediğiniz sürüm</span>

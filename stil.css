@@ -260,6 +260,9 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .device-pick input:hover+span{border-color:rgba(255,146,43,.5)}
 .device-pick input:checked+span{border-color:var(--orange);background:rgba(255,105,0,.13);box-shadow:0 0 0 2px rgba(255,105,0,.3)}
 .device-pick input:focus-visible+span{outline:2px solid var(--blue2);outline-offset:2px}
+.device-pick .diger{grid-column:1/-1}.device-pick .diger>span{height:48px;justify-content:center}
+.device-pick .diger svg{width:24px;height:24px;flex:none;color:var(--orange)}
+.diger-kutu{margin-top:12px}
 .device-pick input:disabled{cursor:not-allowed}
 .device-pick input:disabled+span{border-color:var(--line)}
 .device-pick input:disabled+span img{opacity:.45}.device-pick input:disabled+span b{color:var(--dim)}

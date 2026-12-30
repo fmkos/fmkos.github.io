@@ -307,11 +307,13 @@
       serialLater: IS_MOBILE || !$('regSerial').value.trim(),
       contact: $('regContact').value.trim(),
       website: $('regWebsite').value,
-      paket: regPackage(device ? device.value : '')
+      paket: regPackage(device ? device.value : ''),
+      model: $('regModel').value.trim()
     };
     if (form.name.length < 3) { showMsg('Lütfen adınızı ve soyadınızı girin.'); $('regName').focus(); return; }
     if (!validEmail(form.email)) { showMsg('Geçerli bir e-posta adresi girin.'); $('regEmail').focus(); return; }
     if (!form.device) { showMsg('Lütfen cihazınızı seçin.'); return; }
+    if (form.device === 'diger' && form.model.length < 2) { showMsg('Lütfen telefonunuzun modelini yazın (ör. Xiaomi 14 Ultra).'); $('regModel').focus(); return; }
     if (state.secenek[form.device] && !form.paket) { showMsg('Lütfen istediğiniz sürümü seçin.'); $('regSurum').scrollIntoView({ block: 'center' }); return; }
     if (!IS_MOBILE && form.serial && !SERIAL_RE.test(form.serial)) {
       showMsg('Seri numarası geçersiz; yalnızca harf ve rakam olmalı.');
@@ -667,6 +669,7 @@
     var device = document.querySelector('input[name=regDevice]:checked');
     var list = device && state.secenek[device.value];
     $('regSurum').hidden = !list;
+    $('regDigerKutu').hidden = !device || device.value !== 'diger';
     var chosen = device ? regPackage(device.value) : '';
     $('regSecenek').innerHTML = list ? list.map(function (o) {
       return '<button type="button" data-paket="' + escHtml(o.kod) + '" aria-pressed="' + (o.kod === chosen) + '"><b>' +
@@ -692,6 +695,7 @@
       button.textContent = isOpen ? 'Bu cihazla başla' : 'Satış durduruldu';
     });
     Array.prototype.forEach.call(document.querySelectorAll('input[name=regDevice]'), function (radio) {
+      if (radio.value === 'diger') return; // listede olmayan telefon her zaman seçilebilir
       radio.disabled = !versions[radio.value];
       if (radio.disabled) radio.checked = false;
     });
