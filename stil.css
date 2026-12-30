@@ -694,5 +694,12 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 :root[data-tema=acik] .upd-status.bad{color:#a11;background:#fdecec}
 .imei-kota{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
 .imei-kota b{color:var(--text)}
-.merak .merak-imei{border-color:rgba(255,146,43,.55);color:var(--amber);font-weight:600}
-.merak .merak-imei.acik{background:rgba(255,105,0,.14)}
+.merak .merak-imei{position:relative;display:inline-flex;align-items:center;gap:8px;padding-right:12px;border:0;color:#fff;font-weight:700;
+  background:linear-gradient(135deg,#ff6a00,#ff2d55);box-shadow:0 6px 22px rgba(255,80,40,.45);animation:imeiNabiz 2.4s ease-in-out infinite}
+.merak .merak-imei .ic{width:18px;height:18px}
+.merak .merak-imei em{font-style:normal;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:#fff;color:#ff3d2e}
+.merak .merak-imei:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.merak .merak-imei.acik{animation:none;box-shadow:0 0 0 2px #fff inset,0 6px 22px rgba(255,80,40,.35)}
+.merak .merak-imei.acik em{display:none}
+@keyframes imeiNabiz{0%,100%{box-shadow:0 6px 22px rgba(255,80,40,.45),0 0 0 0 rgba(255,90,40,.55)}50%{box-shadow:0 6px 22px rgba(255,80,40,.45),0 0 0 10px rgba(255,90,40,0)}}
+@media (prefers-reduced-motion:reduce){.merak .merak-imei{animation:none}}
