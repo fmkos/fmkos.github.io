@@ -1169,7 +1169,18 @@
 
   function renderImei() {
     var b = $('btnImei');
-    if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkImei); imeiKotaOku(); }
+    if (b && !b.dataset.bound) {
+      b.dataset.bound = '1';
+      b.addEventListener('click', checkImei);
+      // Kart kapalı gelir; "IMEI denetimi" düğmesi açar/kapatır, hak ilk açılışta okunur.
+      $('btnImeiAc').addEventListener('click', function () {
+        var kart = $('pImei'), ac = kart.hidden;
+        kart.hidden = !ac;
+        this.setAttribute('aria-expanded', String(ac));
+        this.classList.toggle('acik', ac);
+        if (ac) { if (!state.imeiKota) imeiKotaOku(); kart.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    }
   }
 
   /** Telefonu USB'den okur; telefon meşgulse beklerken araca da sorar. Hangisi önce yanıt verirse o kullanılır. */

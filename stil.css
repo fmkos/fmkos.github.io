@@ -694,3 +694,5 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 :root[data-tema=acik] .upd-status.bad{color:#a11;background:#fdecec}
 .imei-kota{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
 .imei-kota b{color:var(--text)}
+.merak .merak-imei{border-color:rgba(255,146,43,.55);color:var(--amber);font-weight:600}
+.merak .merak-imei.acik{background:rgba(255,105,0,.14)}
