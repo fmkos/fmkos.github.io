@@ -692,3 +692,5 @@ input:not([type=radio]):focus{outline:0;border-color:var(--orange2);box-shadow:0
 .imei-sonuc .bilgi{margin:8px 0 0;color:var(--muted);font-size:13px}
 .upd-status.bad{background:rgba(255,80,80,.1);border-color:rgba(255,80,80,.45);color:#ffb3b3}
 :root[data-tema=acik] .upd-status.bad{color:#a11;background:#fdecec}
+.imei-kota{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
+.imei-kota b{color:var(--text)}

@@ -64,7 +64,8 @@
       },
       apiSetPassword: function () { return { ok: true, data: { saved: true } }; },
       apiSetSerial: function () { return answers.apiPanel(); },
-      apiImeiReport: function () { return { ok: true, data: { durum: 'TEMIZ', aciklama: 'IMEI değişikliği izi yok. Kaydı e-Devlet IMEI sorgusundan da doğrulayın.' } }; },
+      apiImeiReport: function () { return { ok: true, data: { durum: 'TEMIZ', aciklama: 'IMEI fabrika kaydıyla eşit. Cihaz orijinal / server kayıtlı IMEI ile çalışıyor. ROM KURULABİLİR.', kota: { lisansli: true, aylik: 5, ayKalan: 4, ek: 0, kalan: 4 } } }; },
+      apiImeiQuota: function () { return { ok: true, data: { lisansli: true, aylik: 5, ayKalan: 5, ek: 0, kalan: 5 } }; },
       apiSelectPackage: function () { state.demoPaket = args[1]; return answers.apiPanel(); },
       apiReportPayment: function () { return /[?&]demoHata=1/.test(location.search) ? { ok: false, error: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.' } : { ok: true, data: { sent: true } }; },
       apiPanel: function () {
@@ -1117,11 +1118,26 @@
   }
 
   var IMEI_KIND = { TEMIZ: 'ok', DEGISTIRILMIS: 'bad', BELIRSIZ: 'warn' };
-  var IMEI_TITLE = { TEMIZ: 'Temiz', DEGISTIRILMIS: 'IMEI değiştirilmiş', BELIRSIZ: 'Belirsiz' };
+  var IMEI_TITLE = { TEMIZ: '✓ Cihaz orijinal — ROM kurulabilir', DEGISTIRILMIS: '⛔ IMEI değiştirilmiş — ROM kurulamaz', BELIRSIZ: '⚠ Sonuç belirsiz' };
+
+  function imeiKotaGoster(k) {
+    state.imeiKota = k;
+    var biten = k.kalan <= 0;
+    $('imeiKota').innerHTML = biten
+      ? '<b>Sorgu hakkınız kalmadı.</b> Daha fazla sorgu için destekten ek hak satın alın.'
+      : 'Kalan sorgu hakkınız: <b>' + k.kalan + '</b> (bu ay ' + k.ayKalan + '/' + k.aylik + (k.ek ? ' + ' + k.ek + ' ek hak' : '') + ')';
+    $('imeiSatin').hidden = !biten && k.kalan > 1;
+    $('btnImei').disabled = biten;
+  }
+
+  function imeiKotaOku() {
+    call('apiImeiQuota', [store('get')]).then(imeiKotaGoster, function () { $('imeiKota').textContent = 'Sorgu hakkı okunamadı.'; });
+  }
 
   function checkImei() {
     var btn = $('btnImei');
     $('imeiSonuc').hidden = true;
+    if (state.imeiKota && state.imeiKota.kalan <= 0) return imeiShow('Sorgu hakkınız kalmadı. Daha fazla sorgu için destekten <b>ek sorgu hakkı satın alın</b>.', 'warn');
     if (!HAS_USB) return imeiShow('Bu cihaz veya tarayıcı telefona bağlanamıyor. Denetimi <b>bilgisayarda Chrome ya da Edge</b> ile yapın.', 'warn');
     btn.disabled = true;
     imeiShow('Telefon bağlanıyor… Açılan listeden telefonunuzu seçip <b>Bağlan</b>a basın. Telefonda <b>"USB hata ayıklamaya izin verilsin mi?"</b> çıkarsa <b>İzin ver</b>e dokunun.', 'busy');
@@ -1137,22 +1153,23 @@
         return call('apiImeiReport', [store('get'), okunan, (r && r.serial) || '']);
       })
       .then(function (s) {
-        imeiShow('<b>' + escHtml(IMEI_TITLE[s.durum] || s.durum) + '.</b> ' + escHtml(s.aciklama || ''), IMEI_KIND[s.durum] || 'warn');
+        imeiShow('<b>' + escHtml(IMEI_TITLE[s.durum] || s.durum) + '</b><br>' + escHtml(s.aciklama || '') + (s.hakDusmedi ? '<br>Bu denemeden hak düşmedi.' : ''), IMEI_KIND[s.durum] || 'warn');
+        if (s.kota) imeiKotaGoster(s.kota);
       })
       .catch(function (err) {
         var t = (err && err.message) || '';
-        if (okunan) return imeiShow('Telefon okundu ama sonuç kaydedilemedi: ' + escHtml(t) + ' Tekrar deneyin.', 'warn');
+        if (okunan) { $('imeiSonuc').hidden = true; imeiKotaOku(); return imeiShow(escHtml(t), 'warn'); }
         if (t === 'mesgul') return imeiShow('Telefona bağlanılamadı. Kabloyu çıkarıp takın; adb, Mi Flash, kurulum aracı veya panelin açık olduğu diğer sekmeleri kapatıp tekrar deneyin.', 'warn');
         if (t === 'izin-bekliyor') return imeiShow('Telefonda izin verilmedi. Ekranı açın, tekrar <b>IMEI denetle</b>ye basın ve <b>İzin ver</b>e dokunun.', 'warn');
         if ((err && err.name) === 'NotFoundError' || t === 'secilmedi') return imeiShow('Telefon seçilmedi ya da listede görünmedi. Kabloyu takıp <b>USB hata ayıklama</b>yı açın, sonra tekrar deneyin.', 'warn');
         imeiShow('Telefon okunamadı. Telefondaki izin penceresini onaylayın; açık bir adb ya da kurulum aracı varsa kapatıp tekrar deneyin.', 'warn');
       })
-      .then(function () { btn.disabled = false; });
+      .then(function () { btn.disabled = !!(state.imeiKota && state.imeiKota.kalan <= 0); });
   }
 
   function renderImei() {
     var b = $('btnImei');
-    if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkImei); }
+    if (b && !b.dataset.bound) { b.dataset.bound = '1'; b.addEventListener('click', checkImei); imeiKotaOku(); }
   }
 
   /** Telefonu USB'den okur; telefon meşgulse beklerken araca da sorar. Hangisi önce yanıt verirse o kullanılır. */
