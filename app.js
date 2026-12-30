@@ -1152,7 +1152,7 @@
       .then(function (r) {
         okunan = parseImei(r && r.value);
         imeiTable(okunan);
-        imeiShow('Okundu, sonuç kaydediliyor…', 'busy');
+        imeiShow('Okundu, değerlendiriliyor…', 'busy');
         okunan.seri = (r && r.serial) || '';
         return call('apiImeiReport', [store('get'), okunan, (r && r.serial) || '']);
       })
@@ -1223,10 +1223,10 @@
       '<tr><th>IMEI 2</th><td class="m">' + d(o.fab2) + '</td><td class="m">' + d(o.kul2) + '</td><td>' + es(o.fab2, o.kul2) + '</td></tr></tbody></table>' +
       '<table style="margin-top:6px"><tr><th>Telefonun bildirdiği IMEI</th><td class="m">' + d(o.api) + '</td></tr></table>' +
       '<h2>Talep Eden</h2><table><tr><th>Ad Soyad</th><td>' + d(r.ad) + '</td></tr><tr><th>Hesap</th><td>' + d(r.eposta) + '</td></tr></table>' +
-      '<div class="imza"><div>Düzenleyen: FMKOS Prime otomatik denetim sistemi</div><div>Kayıt: Denetim, tarih ve seri numarasıyla FMKOS kayıtlarında saklanır</div></div>' +
+      '<div class="imza"><div>Düzenleyen: FMKOS Prime otomatik denetim sistemi</div><div>Gizlilik: Bu rapor yalnızca talep edenin bilgisayarında oluşturulmuştur; IMEI bilgileri FMKOS sunucularında saklanmaz</div></div>' +
       '<div class="not"><p><b>Yöntem:</b> Fabrika kaydı, cihaz üretiminde yazılan IMEI alanlarından; kullanılan IMEI, cihazın şebekeye bildirdiği alanlardan okunur ve karşılaştırılır.</p>' +
       '<p><b>Önemli:</b> Bu belge FMKOS tarafından düzenlenen teknik bir denetim raporudur; resmi kurum belgesi değildir. Cihazın BTK kaydını veya yasal durumunu belgelemez. IMEI kayıt durumu için e-Devlet "IMEI Sorgulama" hizmetini kullanın.</p>' +
-      '<p>Rapor, belirtilen tarih ve saatte okunan değerleri yansıtır. Doğrulama için rapor numarası, tarih ve seri numarasıyla FMKOS destek hattına başvurabilirsiniz.</p></div>' +
+      '<p>Rapor, belirtilen tarih ve saatte okunan değerleri yansıtır. IMEI bilgileri saklanmadığından FMKOS bu raporun içeriğini sonradan doğrulayamaz; raporun kullanımı ve paylaşımı talep edenin sorumluluğundadır.</p></div>' +
       '</body></html>';
   }
 
