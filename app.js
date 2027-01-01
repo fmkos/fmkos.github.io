@@ -12,7 +12,7 @@
   /** Kayıtta sürüm sorulan telefonlar; sunucu yanıtı gelene kadar bu liste görünür. */
   var ILK_SURUM = [{ kod: 'OS4', surum: 'HyperOS 4' }];
   var SECENEK_ILK = { popsicle: ILK_SURUM, pandora: ILK_SURUM };
-  var TUM_KODLAR = ['OS3', 'OS4'];
+  var TUM_KODLAR = ['OS4']; // OS3 satisi bitti: hicbir yerde (soluk da olsa) gosterilmez
   var state = { email: '', resendTimer: null, toastTimer: null, secenek: SECENEK_ILK, regPaket: '' };
 
   /* ---------- sunucu ---------- */
@@ -672,7 +672,7 @@
   function renderRegPackages() {
     var device = document.querySelector('input[name=regDevice]:checked');
     var list = device && state.secenek[device.value];
-    $('regSurum').hidden = !list;
+    $('regSurum').hidden = !list || list.length < 2; // tek surum kendiliginden secilir, sorulmaz
     $('regDigerKutu').hidden = !device || device.value !== 'diger';
     var chosen = device ? regPackage(device.value) : '';
     $('regSecenek').innerHTML = list ? list.map(function (o) {
