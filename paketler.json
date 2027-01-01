@@ -453,5 +453,47 @@
   "surum": "OS4.1.5.7.TR",
   "no": 15,
   "tur": "tam"
+ },
+ {
+  "boyut": 10312354098,
+  "hat": "popsicle-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 27,
+  "tur": "tam"
+ },
+ {
+  "boyut": 10304300930,
+  "hat": "pandora-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 21,
+  "tur": "tam"
+ },
+ {
+  "boyut": 12387591522,
+  "hat": "madrid-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 22,
+  "tur": "tam"
+ },
+ {
+  "boyut": 12270309650,
+  "hat": "hongkong-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 22,
+  "tur": "tam"
+ },
+ {
+  "boyut": 10072731570,
+  "hat": "xuanyuan-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 21,
+  "tur": "tam"
+ },
+ {
+  "boyut": 10298873394,
+  "hat": "nezha-OS4",
+  "surum": "OS4.1.5.7.TR",
+  "no": 21,
+  "tur": "tam"
  }
 ]
